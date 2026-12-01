@@ -645,3 +645,12 @@
 
 /* hero (27/11): PCYES escrito na fonte da frase, sem a logo */
 .op-a .a-titulo .a-pcyes-txt { color: var(--pcyes); }
+
+/* ===== parceria com vídeo VERTICAL (01/12): texto ganha a largura, vídeo 9:16 com altura presa à tela ===== */
+.op-a3 .p-lado:has(.g-vert) { grid-template-columns: minmax(0, 680px) auto; justify-content: center; column-gap: clamp(56px, 8vw, 160px); }
+.op-a3 .p-lado .g-vert { aspect-ratio: 9 / 16; height: min(calc(100svh - var(--topo) - 56px), 760px); width: auto; justify-self: start; }
+.op-a3 .g-vert .v-vert { display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+@media (max-width: 860px) {
+  .op-a3 .p-lado:has(.g-vert) { grid-template-columns: 1fr; }
+  .op-a3 .p-lado .g-vert { justify-self: center; height: auto; width: min(100%, 420px, calc((100svh - var(--topo) - 48px) * 9 / 16)); }
+}

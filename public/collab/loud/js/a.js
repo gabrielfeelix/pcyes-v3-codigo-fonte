@@ -42,12 +42,11 @@
       </div>
     </section>`;
 
-  // vídeo: embed normal do YouTube, toca só no clique (27/11, a pedido; saiu o player próprio com autoplay).
-  // Placeholder até a LOUD mandar o vídeo final: "LOUD LOL: O caminho até o título" (canal oficial @LOUDgg).
-  const YT = "aYETxDVM9Nw";   // LOUD VALORANT: "E foi assim que nos tornamos campeões do mundo!" (indicado pela LOUD 27/11)
+  // vídeo (01/12): o oficial da parceria, VERTICAL (PCYES v5, 45 s). Arquivo próprio, sem YouTube.
+  // Entra mudo quando aparece na tela e pausa ao sair; os controles nativos ligam o som.
   const player = () => `
-    <div class="g-tela g-yt"><iframe src="https://www.youtube-nocookie.com/embed/${YT}?rel=0&modestbranding=1" title="Vídeo da LOUD no YouTube" loading="lazy"
-      allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
+    <div class="g-tela g-vert"><video class="v-vert" src="${BASE}video/loud-pcyes-v5.mp4" poster="${BASE}img/riot/video-capa.jpg"
+      muted playsinline loop controls preload="metadata" aria-label="Vídeo da parceria LOUD × PCYES"></video></div>`;
 
   // a parceria não vende (a vitrine já vende lá em cima)
   const parceria = () => `
@@ -105,6 +104,14 @@
       const f = raiz.querySelector(".as-sec");
       ios = new IntersectionObserver(([e]) => { if (e.isIntersecting) { f.classList.add("vis"); ios.disconnect(); } }, { threshold: .4 });
       ios.observe(f);
+    }
+    // vídeo vertical: toca mudo quando está na tela, pausa quando sai (o som fica com o controle nativo)
+    {
+      const vid = raiz.querySelector(".v-vert");
+      if (vid) {
+        const iov = new IntersectionObserver(([e]) => { if (e.isIntersecting) vid.play().catch(() => {}); else vid.pause(); }, { threshold: .5 });
+        iov.observe(vid); ac.signal.addEventListener("abort", () => iov.disconnect());
+      }
     }
     // vitrine logo depois da hero (aprovado 26/11); a faixa dos bordões fica entre a história e o vídeo; a que a vitrine traz sai
     montaVitrine(raiz.querySelector(".vit-slot"), on);   // a faixa dos bordões vem junto, logo abaixo da vitrine
