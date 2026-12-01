@@ -64,7 +64,7 @@
   // Lemas: "Home of Champions" (rodapé de loud.gg) e "Built for Performance" (assinatura da PCYES no site).
   const assinatura = () => `
     <section class="as-sec" id="parceria-oficial" aria-label="LOUD e PCYES, parceria oficial">
-      <div class="as-foto" aria-hidden="true"><img src="${BASE}img/riot/arena.jpg" alt="" loading="lazy"><img src="${BASE}img/riot/arena.jpg" alt="" loading="lazy"></div>
+      <div class="as-foto" aria-hidden="true"><img src="${BASE}img/riot/arena-2.jpg" alt="" loading="lazy"><img src="${BASE}img/riot/arena-2.jpg" alt="" loading="lazy"></div>
       <div class="as-palco">
         <div class="as-lado as-loud">${LOUD_WORD}<p class="as-lema">Home of Champions</p></div>
         <span class="as-x" aria-hidden="true">×</span>
@@ -102,7 +102,12 @@
     let ios = null;
     {
       const f = raiz.querySelector(".as-sec");
-      ios = new IntersectionObserver(([e]) => { if (e.isIntersecting) { f.classList.add("vis"); ios.disconnect(); } }, { threshold: .4 });
+      // a abertura (metades vindo das bordas) só dispara com a foto pronta; senão varre vazio e a foto surge já aberta (bug 01/12)
+      const fotos = [...f.querySelectorAll(".as-foto img")];
+      const pre = new IntersectionObserver(([e]) => { if (e.isIntersecting) { fotos.forEach((i) => { i.loading = "eager"; }); pre.disconnect(); } }, { rootMargin: "1200px 0px" });
+      pre.observe(f); ac.signal.addEventListener("abort", () => pre.disconnect());
+      const pronta = () => Promise.race([Promise.all(fotos.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 2500))]);
+      ios = new IntersectionObserver(([e]) => { if (e.isIntersecting) { ios.disconnect(); pronta().then(() => f.classList.add("vis")); } }, { threshold: .4 });
       ios.observe(f);
     }
     // vídeo vertical: toca mudo quando está na tela, pausa quando sai (o som fica com o controle nativo)
