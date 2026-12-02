@@ -68,7 +68,7 @@
       <div class="as-palco">
         <div class="as-lado as-loud">${LOUD_WORD}<p class="as-lema">Home of Champions</p></div>
         <span class="as-x" aria-hidden="true">×</span>
-        <div class="as-lado as-pcyes"><span class="pcyes-palavra as-pcyes-logo" role="img" aria-label="PCYES" style="--src:url('${BASE}img/loud/pcyes-palavra-vermelho.png')"></span><p class="as-lema">Built for Performance</p></div>
+        <div class="as-lado as-pcyes"><span class="pcyes-palavra as-pcyes-logo" role="img" aria-label="PCYES" style="--src:url('${BASE}img/loud/pcyes-negativo.png')"></span><p class="as-lema">Built for Performance</p></div>
       </div>
       <p class="as-assina">Parceria oficial</p>
     </section>`;
