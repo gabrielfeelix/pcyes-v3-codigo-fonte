@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { artFitClass } from "../lib/setupImages";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
-import { GiftOptionSwitch } from "./GiftOffer";
+import { GiftChoiceNotice } from "./GiftOffer";
 import { useCart } from "./CartContext";
 import { useAuth } from "./AuthContext";
 import { tierFor } from "../lib/pcyesPoints";
@@ -375,6 +375,8 @@ export function CartPage() {
                   </button>
                 </div>
               )}
+              {/* Brinde à escolha do produto: aviso no topo, troca até finalizar. */}
+              <GiftChoiceNotice />
               <AnimatePresence mode="popLayout">
                 {items.map((item) => {
                   const unit = item.isGift ? 0 : parseBRL(item.price);
@@ -517,8 +519,6 @@ export function CartPage() {
                                 <Plus size={12} strokeWidth={2} />
                               </button>
                             </div>
-                          ) : item.giftOptions ? (
-                            <GiftOptionSwitch item={item} />
                           ) : (
                             <span
                               className="text-ink-subtle"

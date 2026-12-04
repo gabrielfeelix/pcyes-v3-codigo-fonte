@@ -58,6 +58,7 @@ import { EarnPreview } from "./points/EarnPreview";
 import { OrderTotal, SkeletonBar } from "./OrderTotal";
 import { toast } from "sonner";
 import { PcyesCoin } from "./PcyesCoin";
+import { GiftChoiceNotice } from "./GiftOffer";
 
 type Step = 0 | 1 | 2 | 3;
 
@@ -1341,6 +1342,8 @@ export function CheckoutPage() {
     <>
                 {/* pt/pr dão respiro para o badge de qtd (-top/-right) não ser
                     cortado pelo overflow do scroll (overflow-y-auto clipa X também). */}
+                {/* Brinde à escolha: dá pra trocar até finalizar o pedido. */}
+                <GiftChoiceNotice compact className="mb-4" />
                 <div className="mb-4 max-h-[280px] space-y-3 overflow-y-auto pl-0.5 pr-2 pt-2">
                   {items.map((item) => (
                     <div key={item.cartKey} className="flex items-center gap-3">

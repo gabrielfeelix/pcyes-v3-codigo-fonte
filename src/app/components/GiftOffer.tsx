@@ -1,4 +1,4 @@
-import { Gift, RefreshCw } from "lucide-react";
+import { Check, Gift, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { allProducts, type Product } from "./productsData";
@@ -372,9 +372,19 @@ function nameDiffs(names: string[]): (string | null)[] {
   });
 }
 
+/* Destaque comparando com a opção mais parecida (Blue × Red), não com todas:
+   uma 3ª opção de outra linha (White Ghost) apagaria o destaque das duas. */
+function closestDiff(name: string, others: string[]): string | null {
+  if (!name || !others.length) return null;
+  const mine = new Set(name.toLowerCase().split(/\s+/));
+  const common = (o: string) => o.toLowerCase().split(/\s+/).filter((w) => mine.has(w)).length;
+  const closest = [...others].sort((a, b) => common(b) - common(a))[0];
+  return nameDiffs([name, closest])[0];
+}
+
 function GiftChoiceList({ ids, chosen, onChoose, dense = false }: { ids: number[]; chosen: number; onChoose: (id: number) => void; dense?: boolean }) {
   const products = ids.map((id) => allProducts.find((p) => p.id === id));
-  const diffs = nameDiffs(products.map((p) => p?.name ?? ""));
+  const diffs = products.map((p, i) => closestDiff(p?.name ?? "", products.filter((_, j) => j !== i).map((o) => o?.name ?? "")));
   return (
     <div role="radiogroup" aria-label="Escolha seu brinde" className="flex flex-col gap-2">
       {ids.map((id, idx) => {
@@ -454,7 +464,7 @@ function GiftPickBlock({ gift, productId, className }: { gift: NonNullable<Retur
 }
 
 /** Modal da escolha do brinde, aberto pelo "Adicionar ao carrinho" da PDP. */
-export function GiftChoiceDialog({ productId, open, onClose, onConfirm }: { productId: number; open: boolean; onClose: () => void; onConfirm: (giftId: number) => void }) {
+export function GiftChoiceDialog({ productId, open, onClose, onConfirm, confirmLabel = "Adicionar ao carrinho com este brinde" }: { productId: number; open: boolean; onClose: () => void; onConfirm: (giftId: number) => void; confirmLabel?: string }) {
   const def = getGiftInfoLocal(productId);
   const ids = def ? def.items.map((g) => g.productId) : [];
   const { giftChoice } = useCart();
@@ -476,7 +486,7 @@ export function GiftChoiceDialog({ productId, open, onClose, onConfirm }: { prod
             className="w-full cursor-pointer py-3 text-white transition-opacity hover:opacity-90"
             style={{ borderRadius: 999, background: "linear-gradient(180deg,#22c55e,#16a34a)", fontFamily: "var(--font-family-inter)", fontSize: "var(--text-sm)", fontWeight: 800 }}
           >
-            Adicionar ao carrinho com este brinde
+            {confirmLabel}
           </button>
         </DialogFooter>
       </DialogContent>
@@ -504,6 +514,80 @@ export function GiftOptionSwitch({ item }: { item: CartItem }) {
         <div className="mt-2">
           <GiftChoiceList dense ids={item.giftOptions} chosen={item.id} onChoose={(id) => { chooseProductGift(item.giftOf!, id); setOpen(false); }} />
         </div>
+      )}
+    </div>
+  );
+}
+
+/** Carrinho e checkout: aviso no topo com o brinde escolhido e "Trocar", no
+    mesmo desenho do cartão "Brinde no carrinho" da campanha (CartPage). Dá pra
+    trocar até finalizar o pedido; um aviso por produto com brinde à escolha. */
+export function GiftChoiceNotice({ className = "", compact = false }: { className?: string; compact?: boolean }) {
+  const { items, chooseProductGift } = useCart();
+  const [openFor, setOpenFor] = useState<number | null>(null);
+  const gifts = items.filter((i) => i.giftOf != null && (i.giftOptions?.length ?? 0) > 1);
+  if (!gifts.length) return null;
+  return (
+    <div className={`flex flex-col gap-2 ${className}`}>
+      {gifts.map((g) => {
+        const parent = items.find((i) => i.id === g.giftOf && !i.isGift);
+        // O que distingue a opção escolhida (ex.: "Blue Switch KMVY60BL"): no resumo
+        // estreito o nome corta antes dessa parte.
+        const diff = closestDiff(g.name, (g.giftOptions ?? []).filter((id) => id !== g.id).map((id) => allProducts.find((p) => p.id === id)?.name ?? ""));
+        return (
+          <div
+            key={g.cartKey}
+            className={`flex items-center justify-between gap-3 overflow-hidden ${compact ? "p-3" : "p-4 md:p-5"}`}
+            style={{
+              borderRadius: "var(--radius-card-md)",
+              background: "linear-gradient(135deg, rgba(34,197,94,0.10) 0%, rgba(34,197,94,0.03) 100%)",
+              border: "1px solid rgba(34,197,94,0.3)",
+            }}
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <div className={`relative ${compact ? "h-9 w-9" : "h-10 w-10"} flex-shrink-0 rounded-full`} style={{ background: "#fff" }}>
+                <ImageWithFallback src={g.image} alt="" className="h-full w-full rounded-full object-contain p-1" />
+                <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-white" style={{ background: "var(--gradient-buy)" }}>
+                  <Check size={10} strokeWidth={3} />
+                </span>
+              </div>
+              <div className="min-w-0">
+                <p style={{ fontFamily: "var(--font-family-inter)", fontSize: "var(--text-caption)", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#22c55e" }}>
+                  Seu brinde
+                </p>
+                <p className="line-clamp-2 text-ink-strong" title={g.name} style={{ fontFamily: "var(--font-family-inter)", fontSize: "var(--text-sm)", fontWeight: 600, lineHeight: 1.3 }}>
+                  {g.name}
+                </p>
+                {diff ? (
+                  <p className="truncate" style={{ fontFamily: "var(--font-family-inter)", fontSize: "12px", fontWeight: 800, color: GREEN }}>
+                    {diff}
+                  </p>
+                ) : parent && (
+                  <p className="truncate text-ink-subtle" title={parent.name} style={{ fontFamily: "var(--font-family-inter)", fontSize: "11px" }}>
+                    Na compra de {parent.name}
+                  </p>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpenFor(g.giftOf!)}
+              className="inline-flex flex-shrink-0 items-center gap-1 cursor-pointer text-ink-muted transition-colors hover:text-ink-strong min-h-[44px] px-1 md:min-h-[24px] md:px-0"
+              style={{ fontFamily: "var(--font-family-inter)", fontSize: "var(--text-caption)", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase" }}
+            >
+              <RefreshCw size={12} /> Trocar
+            </button>
+          </div>
+        );
+      })}
+      {openFor != null && (
+        <GiftChoiceDialog
+          productId={openFor}
+          open
+          confirmLabel="Trocar para este brinde"
+          onClose={() => setOpenFor(null)}
+          onConfirm={(id) => { chooseProductGift(openFor, id); setOpenFor(null); }}
+        />
       )}
     </div>
   );
