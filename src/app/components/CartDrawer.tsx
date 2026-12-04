@@ -2,6 +2,7 @@ import { useNavigate } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { useTheme } from "./ThemeProvider";
 import { X, ShoppingCart, Trash2, Check, Gift } from "lucide-react";
+import { GiftOptionSwitch } from "./GiftOffer";
 import { useCart } from "./CartContext";
 import { artFitClass } from "../lib/setupImages";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
@@ -167,7 +168,9 @@ export function CartDrawer() {
                             </div>
                           </div>
                           <div className="mt-2 flex items-center justify-between">
-                            {item.isGift ? (
+                            {item.giftOptions ? (
+                              <GiftOptionSwitch item={item} />
+                            ) : item.isGift ? (
                               <div className="flex items-center gap-2 text-primary/80">
                                 <Gift size={13} />
                                 <span style={{ fontFamily: "var(--font-family-inter)", fontSize: "var(--text-caption)", fontWeight: "600", letterSpacing: "0.08em" }}>
@@ -181,9 +184,10 @@ export function CartDrawer() {
                                 onChange={(next) => updateQuantity(item.cartKey, next)}
                               />
                             )}
-                            <button onClick={() => item.isGift ? setGiftItem(null) : removeWithUndo(item)} aria-label={item.isGift ? "Remover brinde" : `Remover ${item.name}`} className="text-foreground/20 hover:text-primary transition-colors cursor-pointer">
+                            {/* Brinde de compre e ganhe sai junto com o produto: sem lixeira própria. */}
+                            {!item.giftOf && <button onClick={() => item.isGift ? setGiftItem(null) : removeWithUndo(item)} aria-label={item.isGift ? "Remover brinde" : `Remover ${item.name}`} className="text-foreground/20 hover:text-primary transition-colors cursor-pointer">
                               <Trash2 size={14} />
-                            </button>
+                            </button>}
                           </div>
                         </div>
                       </motion.div>

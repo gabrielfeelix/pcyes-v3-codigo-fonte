@@ -7,6 +7,11 @@ export interface GiftItem {
 /** Compre e ganhe: um ou mais produtos de brinde. */
 export interface GiftDef {
   items: GiftItem[];
+  /** Brinde de escolha: o cliente leva UM dos `items` (no Magento: regra de brinde
+      "um dos SKUs"). Sem rótulo próprio: a tela usa nome, foto e preço de cada
+      produto, então serve para 2 teclados quase iguais ou 3 produtos sem nada em
+      comum. O carrinho põe o primeiro sozinho e deixa trocar. */
+  pick?: boolean;
 }
 
 export interface PreOrderInfo {
@@ -64,7 +69,7 @@ export const PRE_ORDER_ITEMS: PreOrderInfo[] = [
   },
   {
     productId: 509,
-    releaseDate: "2026-11-30T20:00:00",
+    releaseDate: "2026-12-20T20:00:00", // demo: pré-venda + brinde à escolha (era 2026-11-30)
     preOrderPrice: "R$ 3.499,00",
     reservedUnits: 180,
     totalUnits: 600,
@@ -161,19 +166,24 @@ export function getPreOrderInfo(productId: number): PreOrderInfo | null {
  * Compre e ganhe, por produto (pré-venda ou não). O carrinho já adiciona os
  * brindes; aqui é a vitrine: selo no card (faixa C) e bloco na PDP.
  */
+const KUROMORI_ESCOLHA: GiftDef = { items: [{ productId: 379 }, { productId: 378 }], pick: true };
+
 export const GIFTS: Record<number, GiftDef> = {
   // pré-venda
-  509: { items: [{ productId: 468 }] },                              // Z49C49 → cadeira STI Turbo Black
   32: { items: [{ productId: 322, qty: 2 }, { productId: 339 }] },    // Mini PC → 2 fones + 1 mouse
   35: { items: [{ productId: 175 }] },                               // One B500 → kit teclado e mouse
   // venda normal
-  260: { items: [{ productId: 173 }] },                              // Z10 → headset CM300
+  // Monitores (dez/2026): qualquer monitor → Kuromori Voyager, cliente escolhe o switch.
+  ...Object.fromEntries([260].map((id) => [id, KUROMORI_ESCOLHA])),
+  509: { items: [{ productId: 379 }, { productId: 378 }, { productId: 380 }], pick: true }, // demo pré-venda, 3 opções
+  // Q10: 3 opções, para ver o caso comum (Voyager Blue, Voyager Red, White Ghost Red).
+  262: { items: [{ productId: 379 }, { productId: 378 }, { productId: 380 }], pick: true },
   72: { items: [{ productId: 296 }] },                               // Arkeum → mouse pad
   446: { items: [{ productId: 181 }, { productId: 295 }, { productId: 339 }, { productId: 322 }] }, // cadeira Maringá → 4 brindes
   436: { items: [{ productId: 333 }] },                              // Forcefield Dome → mouse Basaran
 };
 
-export function getGiftInfo(productId: number): { gift: GiftDef } | null {
+export function getGiftInfo(productId: number): { gift: GiftDef; productId: number } | null {
   const gift = GIFTS[productId];
-  return gift ? { gift } : null;
+  return gift ? { gift, productId } : null;
 }

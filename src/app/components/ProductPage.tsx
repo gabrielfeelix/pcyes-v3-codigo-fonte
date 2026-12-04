@@ -32,7 +32,7 @@ import { CTAButton, DiscountBadge, PriceBlock, QtyStepper, installmentCountFor }
 import { PIX_RATE, PIX_PERCENT } from "./section/PriceBlock";
 import { PointsChip } from "./points/ProductPoints";
 import { EarnPreview } from "./points/EarnPreview";
-import { GiftOfferBlock } from "./GiftOffer";
+import { GiftChoiceDialog, GiftOfferBlock } from "./GiftOffer";
 
 /* Teste A/B do bloco "compre e ganhe" na PDP. Padrão: no card de compra.
    ?brinde=sobre: abaixo de "Sobre o produto". */
@@ -3242,7 +3242,10 @@ export function ProductPage() {
     setWorkloadsOpen(true);
   };
 
-  const { addItem } = useCart();
+  const { addItem, chooseProductGift } = useCart();
+  /* Brinde de escolha: o Adicionar abre o modal; a ação fica guardada até confirmar. */
+  const [giftPending, setGiftPending] = useState<null | (() => void)>(null);
+  const needsGiftChoice = !!getGiftInfo(product.id)?.gift.pick;
   const { isFavorite, toggleFavorite } = useFavorites();
   /* Favorito é da conta: o coração só aparece para quem está logado. */
   const { isLoggedIn } = useAuth();
@@ -3329,7 +3332,7 @@ export function ProductPage() {
     if (!params.id) return; // already on the canonical route
     const canonical = getProductUrl(product);
     if (window.location.pathname !== canonical) {
-      navigate(canonical, { replace: true });
+      navigate(canonical + window.location.search, { replace: true });
     }
   }, [product, params.id, navigate]);
 
@@ -3406,6 +3409,10 @@ export function ProductPage() {
   });
 
   const handleAdd = () => {
+    if (needsGiftChoice && !giftPending) { setGiftPending(() => doAdd); return; }
+    doAdd();
+  };
+  const doAdd = () => {
     for (let i = 0; i < qty; i++) {
       addItem(cartPayload());
     }
@@ -3414,6 +3421,10 @@ export function ProductPage() {
   };
 
   const handleBuyNow = () => {
+    if (needsGiftChoice && !giftPending) { setGiftPending(() => doBuyNow); return; }
+    doBuyNow();
+  };
+  const doBuyNow = () => {
     for (let i = 0; i < qty; i++) {
       addItem(cartPayload());
     }
@@ -3440,6 +3451,14 @@ export function ProductPage() {
        a PDP reservava 180 — 38px de buraco entre o header e o breadcrumb, que
        não existia em nenhuma outra página. Valores espelham ProductsPage. */
     <div className="pt-[calc(56px+var(--announce-h))] md:pt-[calc(142px+var(--announce-h))] notebook:pt-[calc(92px+var(--announce-h))]">
+      {needsGiftChoice && (
+        <GiftChoiceDialog
+          productId={product.id}
+          open={!!giftPending}
+          onClose={() => setGiftPending(null)}
+          onConfirm={(giftId) => { chooseProductGift(product.id, giftId); const run = giftPending; setGiftPending(null); run?.(); }}
+        />
+      )}
       <SEO
         title={product.name}
         description={`Compre ${product.name} na PCYES. ${product.price ? `Por ${product.price}.` : ""} Frete grátis acima de R$ 299, até 10x sem juros.`}

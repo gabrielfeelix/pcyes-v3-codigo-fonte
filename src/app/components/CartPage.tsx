@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { artFitClass } from "../lib/setupImages";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
+import { GiftOptionSwitch } from "./GiftOffer";
 import { useCart } from "./CartContext";
 import { useAuth } from "./AuthContext";
 import { tierFor } from "../lib/pcyesPoints";
@@ -462,13 +463,13 @@ export function CartPage() {
                             {item.isGift ? <BrindePill /> : getPreOrderInfo(item.id) ? <PreOrderPill info={getPreOrderInfo(item.id)!} compact /> : null}
                           </span>
                           </div>
-                          <button
+                          {!item.giftOf && <button
                             onClick={() => removeWithUndo(item)}
                             className="hidden h-11 w-11 md:flex md:h-8 md:w-8 flex-shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-white/[0.06] hover:text-primary"
                             aria-label="Remover item"
                           >
                             <Trash2 size={14} strokeWidth={1.8} />
-                          </button>
+                          </button>}
                         </div>
 
                         <div className="mt-1 md:hidden">{priceBlock}</div>
@@ -516,6 +517,8 @@ export function CartPage() {
                                 <Plus size={12} strokeWidth={2} />
                               </button>
                             </div>
+                          ) : item.giftOptions ? (
+                            <GiftOptionSwitch item={item} />
                           ) : (
                             <span
                               className="text-ink-subtle"
@@ -528,13 +531,13 @@ export function CartPage() {
                           {/* Price — só no desktop; no mobile ele já aparece sob o nome */}
                           <div className="hidden text-right md:block">{priceBlock}</div>
 
-                          <button
+                          {!item.giftOf && <button
                             onClick={() => removeWithUndo(item)}
                             className="flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-white/[0.06] hover:text-primary md:hidden"
                             aria-label="Remover item"
                           >
                             <Trash2 size={14} strokeWidth={1.8} />
-                          </button>
+                          </button>}
                         </div>
                       </div>
                     </motion.div>

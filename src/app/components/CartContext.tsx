@@ -1,5 +1,8 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
 import { trackAddToCart } from "../../utils/analytics";
+import { getGiftInfo } from "./PreOrderData";
+import { allProducts } from "./productsData";
+import { getPrimaryProductImage } from "./productPresentation";
 
 export interface CartItem {
   cartKey: string;
@@ -10,6 +13,10 @@ export interface CartItem {
   quantity: number;
   isGift?: boolean;
   originalPrice?: string;
+  /** Brinde de compre e ganhe: id do produto que o gerou. Linha derivada, não fica no estado. */
+  giftOf?: number;
+  /** Brinde de escolha: ids das opções, para trocar no carrinho. */
+  giftOptions?: number[];
 }
 
 type AddCartItemInput = Omit<CartItem, "quantity" | "cartKey"> & {
@@ -24,6 +31,9 @@ interface CartContextType {
   clearCart: () => void;
   updateQuantity: (cartKey: string, quantity: number) => void;
   setGiftItem: (item: AddCartItemInput | null) => void;
+  /** Opção escolhida do brinde de escolha, por produto. */
+  giftChoice: Record<number, number>;
+  chooseProductGift: (productId: number, giftProductId: number) => void;
   totalItems: number;
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
@@ -103,10 +113,41 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);
+  /* Compre e ganhe com escolha: o brinde não é guardado, é derivado do produto
+     pago. Uma linha por produto, logo abaixo dele, com a quantidade dele e a
+     opção escolhida (padrão: a primeira). Some sozinho quando o produto sai. */
+  const [giftChoice, setGiftChoice] = useState<Record<number, number>>({});
+  const chooseProductGift = useCallback((productId: number, giftProductId: number) => {
+    setGiftChoice((prev) => ({ ...prev, [productId]: giftProductId }));
+  }, []);
+  const stored = items;
+  const withProductGifts = stored.flatMap((item) => {
+    if (item.isGift) return [item];
+    const def = getGiftInfo(item.id)?.gift;
+    if (!def?.pick) return [item];
+    const ids = def.items.map((g) => g.productId);
+    const chosenId = giftChoice[item.id] ?? ids[0];
+    const product = allProducts.find((p) => p.id === chosenId);
+    if (!product) return [item];
+    const gift: CartItem = {
+      cartKey: `gift-of-${item.id}`,
+      id: product.id,
+      name: product.name,
+      price: "R$ 0,00",
+      image: getPrimaryProductImage(product),
+      quantity: item.quantity,
+      isGift: true,
+      originalPrice: product.price,
+      giftOf: item.id,
+      giftOptions: ids,
+    };
+    return [item, gift];
+  });
+
+  const totalItems = stored.reduce((sum, i) => sum + i.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ items, addItem, removeItem, restoreItem, clearCart, updateQuantity, setGiftItem, totalItems, isOpen, setIsOpen, lastAdded }}>
+    <CartContext.Provider value={{ items: withProductGifts, giftChoice, chooseProductGift, addItem, removeItem, restoreItem, clearCart, updateQuantity, setGiftItem, totalItems, isOpen, setIsOpen, lastAdded }}>
       {children}
     </CartContext.Provider>
   );

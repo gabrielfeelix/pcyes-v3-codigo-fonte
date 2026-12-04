@@ -26,7 +26,8 @@ export function useGiftCampaign({ autoOpen = false }: { autoOpen?: boolean } = {
   );
   const campaign = useMemo(() => campaignById(campaignId), [campaignId]);
   const paidItems = useMemo(() => items.filter((item) => !item.isGift), [items]);
-  const giftItem = items.find((item) => item.isGift) ?? null;
+  // Brinde de produto (compre e ganhe com escolha) tem `giftOf` e não é da campanha.
+  const giftItem = items.find((item) => item.isGift && !item.giftOf) ?? null;
 
   const progress: GiftProgress | null = useMemo(
     () => (campaign ? computeGiftProgress(campaign, paidItems) : null),
