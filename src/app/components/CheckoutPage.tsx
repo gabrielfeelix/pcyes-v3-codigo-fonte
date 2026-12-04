@@ -30,6 +30,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { artFitClass } from "../lib/setupImages";
+import { UNDERAGE_MSG, birthdateIssue, birthdateToIso, formatBirthdate, isoToBirthdate } from "../lib/birthdate";
 import { formatCpf, isValidCpf } from "../lib/cpf";
 import { isValidPhone } from "../lib/phone";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
@@ -516,11 +517,15 @@ export function CheckoutPage() {
      não sai nota fiscal, sem celular a transportadora não tem com quem falar.
      Quem tem dado faltando ganha a etapa "Seus dados" antes do endereço; quem
      tem tudo nem vê. A decisão congela ao abrir o checkout, senão a etapa
-     sumiria da barra assim que os dados fossem salvos. */
-  const [needsData] = useState(() => !user?.cpf || !user?.phone);
+     sumiria da barra assim que os dados fossem salvos.
+     Data de nascimento entra na regra porque o Termo exige 18 anos para
+     comprar; conta de empresa não tem data. */
+  const [needsData] = useState(() => !user?.cpf || !user?.phone || (user?.accountType !== "pj" && !user?.birthday));
   const [identityOpen, setIdentityOpen] = useState(needsData);
   const [identitySaved, setIdentitySaved] = useState(!needsData);
-  const [identity, setIdentity] = useState(() => ({ name: user?.name ?? "", cpf: user?.cpf ?? "", phone: user?.phone ?? "", whatsappOptIn: user?.whatsappOptIn ?? false }));
+  const [identity, setIdentity] = useState(() => ({ name: user?.name ?? "", cpf: user?.cpf ?? "", phone: user?.phone ?? "", whatsappOptIn: user?.whatsappOptIn ?? false, birthday: isoToBirthdate(user?.birthday) }));
+  const askBirthday = user?.accountType !== "pj";
+  const bdayIssue = askBirthday ? birthdateIssue(identity.birthday) : null;
   /* CPF é um por conta: se já está em outra, a nota e o histórico ficariam
      divididos. Confere assim que o número fecha válido. Celular não entra na
      regra: família divide número e linha troca de dono. */
@@ -673,7 +678,7 @@ export function CheckoutPage() {
     }
   };
 
-  const identityValid = identity.name.trim().split(/\s+/).length >= 2 && isValidCpf(identity.cpf) && !cpfOwner && !cpfChecking && isValidPhone(identity.phone);
+  const identityValid = identity.name.trim().split(/\s+/).length >= 2 && isValidCpf(identity.cpf) && !cpfOwner && !cpfChecking && isValidPhone(identity.phone) && !bdayIssue;
   const step0Valid = address.zip.length >= 9 && !!address.street && !!address.number && !!address.city && !!address.recipient;
   const step1Valid = !!selectedShipping;
   const step2Valid =
@@ -709,7 +714,7 @@ export function CheckoutPage() {
     if (quoting || stepLoading) return;
     if (canAdvance && identityOpen) {
       setAttempted(false);
-      updateUser({ name: identity.name.trim(), cpf: identity.cpf, phone: identity.phone, whatsappOptIn: identity.whatsappOptIn });
+      updateUser({ name: identity.name.trim(), cpf: identity.cpf, phone: identity.phone, whatsappOptIn: identity.whatsappOptIn, ...(askBirthday ? { birthday: birthdateToIso(identity.birthday) ?? undefined } : {}) });
       // Quase sempre quem paga é quem compra, e quem recebe também: já deixa
       // o CPF do pagador e o contato da entrega prontos.
       if (!payerDoc) setPayerDoc(identity.cpf);
@@ -1748,7 +1753,7 @@ export function CheckoutPage() {
                         Seus dados
                       </h2>
                       <p className="mb-6 text-ink-muted" style={{ fontFamily: "var(--font-family-inter)", fontSize: "var(--text-sm)" }}>
-                        Sua conta veio sem alguns dados. Você preenche só desta vez: fica tudo salvo.
+                        Complete os dados abaixo para continuar. Eles ficarão salvos na sua conta.
                       </p>
 
                       {/* Conta conectada: lembra com qual e-mail a nota e os avisos vão sair. */}
@@ -1762,11 +1767,17 @@ export function CheckoutPage() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      {/* Nome sozinho na linha (é o campo longo); embaixo os três curtos e
+                          numéricos em colunas iguais. Mede a largura do card, não a tela:
+                          entre 1024 e 1279 o resumo come espaço e 3 colunas espremiam o
+                          rótulo da data. Card largo: 2+2+2 (ou 3+3 sem a data, PJ);
+                          médio: 2 colunas; estreito: uma embaixo da outra. */}
+                      <div className="@container">
+                      <div className="grid grid-cols-1 gap-4 @sm:grid-cols-2 @xl:grid-cols-6">
                         <Field
                           label="Nome completo"
                           required
-                          className="sm:col-span-2"
+                          className="@sm:col-span-2 @xl:col-span-6"
                           error={err(identity.name.trim().split(/\s+/).length < 2, "Informe nome e sobrenome, como no documento.")}
                         >
                           <input
@@ -1778,13 +1789,11 @@ export function CheckoutPage() {
                             className={`${inputClass} checkout-field`}
                             style={inputStyle}
                           />
-                          <p className="mt-1.5 text-ink-muted" style={{ fontFamily: "var(--font-family-inter)", fontSize: "var(--text-caption)", lineHeight: 1.5 }}>
-                            Veio da sua conta. A nota fiscal sai com este nome.
-                          </p>
                         </Field>
                         <Field
                           label="CPF"
                           required
+                          className={askBirthday ? "@xl:col-span-2" : "@xl:col-span-3"}
                           error={
                             identity.cpf.length === 14 && !isValidCpf(identity.cpf) ? "CPF inválido. Confira os números."
                             : err(!isValidCpf(identity.cpf), "Informe o CPF para a nota fiscal.")
@@ -1842,14 +1851,40 @@ export function CheckoutPage() {
                               </div>
                             </div>
                           ) : (
+                            cpfChecking && (
                             <p className="mt-1.5 text-ink-muted" style={{ fontFamily: "var(--font-family-inter)", fontSize: "var(--text-caption)", lineHeight: 1.5 }}>
-                              {cpfChecking ? "Conferindo…" : "Vai na nota fiscal."}
+                              Conferindo…
                             </p>
+                          )
                           )}
                         </Field>
+                        {askBirthday && (
+                          <Field
+                            label="Data de nascimento"
+                            required
+                            className="@xl:col-span-2"
+                            error={
+                              bdayIssue === "underage" ? "Menor de 18 anos."
+                              : bdayIssue === "invalid" ? "Data inválida. Confira dia, mês e ano."
+                              : err(!!bdayIssue, "Informe a data de nascimento.")
+                            }
+                          >
+                            <input
+                              inputMode="numeric"
+                              autoComplete="bday"
+                              placeholder="dd/mm/aaaa"
+                              value={identity.birthday}
+                              aria-invalid={bdayIssue === "underage" || bdayIssue === "invalid" || (attempted && !!bdayIssue)}
+                              onChange={(e) => setIdentity((d) => ({ ...d, birthday: formatBirthdate(e.target.value) }))}
+                              className={`${inputClass} checkout-field`}
+                              style={{ ...inputStyle, fontVariantNumeric: "tabular-nums" }}
+                            />
+                          </Field>
+                        )}
                         <Field
                           label="Celular"
                           required
+                          className={askBirthday ? "@xl:col-span-2" : "@xl:col-span-3"}
                           error={err(!isValidPhone(identity.phone), "Informe o celular com DDD.")}
                         >
                           <input
@@ -1862,13 +1897,24 @@ export function CheckoutPage() {
                             className={`${inputClass} checkout-field`}
                             style={{ ...inputStyle, fontVariantNumeric: "tabular-nums" }}
                           />
-                          <p className="mt-1.5 text-ink-muted" style={{ fontFamily: "var(--font-family-inter)", fontSize: "var(--text-caption)", lineHeight: 1.5 }}>
-                            Pra transportadora e pros avisos do pedido.
-                          </p>
                         </Field>
+                        {/* A mensagem inteira é longa demais pra coluna estreita da data:
+                            ocupa a linha toda, no mesmo molde do aviso de CPF já cadastrado. */}
+                        {bdayIssue === "underage" && (
+                          <div
+                            role="alert"
+                            className="@sm:col-span-2 @xl:col-span-6 flex items-start gap-2 p-3"
+                            style={{ borderRadius: 10, background: "rgba(255,43,46,0.06)", border: "1px solid rgba(255,43,46,0.22)" }}
+                          >
+                            <AlertCircle size={14} strokeWidth={2.2} className="mt-[2px] shrink-0 text-primary" aria-hidden="true" />
+                            <p className="text-ink-strong" style={{ fontFamily: "var(--font-family-inter)", fontSize: "var(--text-caption)", lineHeight: 1.5 }}>
+                              {UNDERAGE_MSG}
+                            </p>
+                          </div>
+                        )}
                         {/* Quem entrou pelo Google nunca viu o cadastro: o aceite do
                             WhatsApp que lá fica embaixo do celular aparece aqui. */}
-                        <label className="sm:col-span-2 flex items-start gap-2.5 cursor-pointer select-none">
+                        <label className="@sm:col-span-2 @xl:col-span-6 flex items-start gap-2.5 cursor-pointer select-none">
                           <input
                             type="checkbox"
                             checked={identity.whatsappOptIn}
@@ -1880,6 +1926,7 @@ export function CheckoutPage() {
                             Aceito receber atualizações dos pedidos por WhatsApp e e-mail, além de pesquisas e ofertas.
                           </span>
                         </label>
+                      </div>
                       </div>
                     </>
                   )}

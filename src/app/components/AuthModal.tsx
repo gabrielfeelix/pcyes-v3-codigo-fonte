@@ -3,9 +3,10 @@ import { useNavigate } from "react-router";
 import { useFocusTrap } from "../lib/useFocusTrap";
 import { motion, AnimatePresence } from "motion/react";
 import { useTheme } from "./ThemeProvider";
-import { X, Mail, Lock, User, IdCard, Phone, Eye, EyeOff, Loader2, ArrowRight, AlertCircle, Check } from "lucide-react";
+import { X, Mail, Lock, User, IdCard, Cake, Phone, Eye, EyeOff, Loader2, ArrowRight, AlertCircle, Check } from "lucide-react";
 import { useAuth, type AccountType, type CompanyRegistration, type PersonRegistration } from "./AuthContext";
 import { toTitleCase } from "../lib/cnpj";
+import { UNDERAGE_MSG, birthdateIssue, birthdateToIso, formatBirthdate } from "../lib/birthdate";
 import { formatCpf, isValidCpf } from "../lib/cpf";
 import { PASSWORD_HINT, passwordIssue } from "../lib/password";
 import { formatPhone, isValidPhone } from "../lib/phone";
@@ -33,6 +34,7 @@ export function AuthModal() {
   const [lastName, setLastName] = useState("");
   const [cpf, setCpf] = useState("");
   const [phone, setPhone] = useState("");
+  const [birthday, setBirthday] = useState("");
   const [whatsappOptIn, setWhatsappOptIn] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -91,6 +93,10 @@ export function AuthModal() {
 
     if (authModalTab === "register") {
       if (!isValidCpf(cpf)) { setError("CPF inválido. Confira os números."); return; }
+      /* Termo de Uso: conta e compra só a partir de 18 anos. */
+      const bday = birthdateIssue(birthday);
+      if (bday === "underage") { setError(UNDERAGE_MSG); return; }
+      if (bday) { setError(bday === "empty" ? "Informe a data de nascimento." : "Data de nascimento inválida. Confira dia, mês e ano."); return; }
       /* Celular é opcional, mas meio celular não é: só cobra quem começou. */
       if (phone && !isValidPhone(phone)) { setError("Celular incompleto. Use DDD e 9 dígitos."); return; }
       if (whatsappOptIn && !phone) { setError("Informe o celular para receber pelo WhatsApp."); return; }
@@ -104,7 +110,7 @@ export function AuthModal() {
         await login(email, password);
         afterAuth();
       } else {
-        await register({ firstName, lastName, cpf: formatCpf(cpf), email, phone, password, whatsappOptIn } satisfies PersonRegistration);
+        await register({ firstName, lastName, cpf: formatCpf(cpf), birthday: birthdateToIso(birthday) ?? "", email, phone, password, whatsappOptIn } satisfies PersonRegistration);
         setSuccess({ kind: "pf", name: firstName.trim() });
       }
     } finally { setLoading(false); }
@@ -268,14 +274,28 @@ export function AuthModal() {
                             className="w-full px-4 py-3 bg-foreground/[0.03] border border-foreground/8 text-foreground placeholder:text-foreground/20 focus:border-foreground/20 focus:outline-none transition-colors"
                             style={{ borderRadius: "var(--radius-button)", fontFamily: "var(--font-family-inter)", fontSize: "var(--text-sm)" }} />
                         </div>
-                        {/* Tabular-nums porque CPF é conferido dígito a dígito. */}
-                        <div className="relative">
-                          <IdCard size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/20" aria-hidden="true" />
-                          <input type="text" inputMode="numeric" placeholder="CPF" value={cpf} required
-                            aria-label="CPF" aria-invalid={cpf.length === 14 && !isValidCpf(cpf)}
-                            onChange={(e) => { setCpf(formatCpf(e.target.value)); setError(null); }}
-                            className="w-full pl-10 pr-4 py-3 bg-foreground/[0.03] border border-foreground/8 text-foreground placeholder:text-foreground/20 focus:border-foreground/20 focus:outline-none transition-colors"
-                            style={{ borderRadius: "var(--radius-button)", fontFamily: "var(--font-family-inter)", fontSize: "var(--text-sm)", fontVariantNumeric: "tabular-nums" }} />
+                        {/* CPF e data de nascimento lado a lado: os dois curtos e numéricos.
+                            Tabular-nums porque são conferidos dígito a dígito. */}
+                        <div>
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <div className="relative">
+                              <IdCard size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/20" aria-hidden="true" />
+                              <input type="text" inputMode="numeric" placeholder="CPF" value={cpf} required
+                                aria-label="CPF" aria-invalid={cpf.length === 14 && !isValidCpf(cpf)}
+                                onChange={(e) => { setCpf(formatCpf(e.target.value)); setError(null); }}
+                                className="w-full pl-10 pr-4 py-3 bg-foreground/[0.03] border border-foreground/8 text-foreground placeholder:text-foreground/20 focus:border-foreground/20 focus:outline-none transition-colors"
+                                style={{ borderRadius: "var(--radius-button)", fontFamily: "var(--font-family-inter)", fontSize: "var(--text-sm)", fontVariantNumeric: "tabular-nums" }} />
+                            </div>
+                            <div className="relative">
+                              <Cake size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/20" aria-hidden="true" />
+                              <input type="text" inputMode="numeric" autoComplete="bday" placeholder="Nascimento" value={birthday} required
+                                aria-label="Data de nascimento (dd/mm/aaaa)"
+                                aria-invalid={birthdateIssue(birthday) === "underage" || birthdateIssue(birthday) === "invalid"}
+                                onChange={(e) => { setBirthday(formatBirthdate(e.target.value)); setError(null); }}
+                                className="w-full pl-10 pr-4 py-3 bg-foreground/[0.03] border border-foreground/8 text-foreground placeholder:text-foreground/20 focus:border-foreground/20 focus:outline-none transition-colors"
+                                style={{ borderRadius: "var(--radius-button)", fontFamily: "var(--font-family-inter)", fontSize: "var(--text-sm)", fontVariantNumeric: "tabular-nums" }} />
+                            </div>
+                          </div>
                         </div>
                       </>
                     )}

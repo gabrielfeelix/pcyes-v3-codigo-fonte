@@ -134,6 +134,8 @@ export interface PersonRegistration {
   firstName: string;
   lastName: string;
   cpf: string;
+  /** aaaa-mm-dd, formato do `dob` do Magento. Termo de Uso exige 18+. */
+  birthday: string;
   email: string;
   /** Único campo opcional do cadastro PF — vem vazio quando não preenchido. */
   phone: string;
@@ -267,7 +269,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
      nasce sem eles e sem endereço: é o 1º pedido, e o checkout pede o que falta. */
   const socialLogin = useCallback(async (_provider: string) => {
     await new Promise((r) => setTimeout(r, 800));
-    setUser({ ...MOCK_USER, cpf: "", phone: "", addresses: [], whatsappOptIn: false });
+    setUser({ ...MOCK_USER, cpf: "", phone: "", birthday: undefined, addresses: [], whatsappOptIn: false });
     setAuthModalOpen(false);
   }, []);
 
@@ -281,6 +283,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       name: `${data.firstName} ${data.lastName}`.trim(),
       email: data.email,
       cpf: data.cpf,
+      birthday: data.birthday,
       phone: data.phone,
       whatsappOptIn: data.whatsappOptIn,
       accountType: "pf",
