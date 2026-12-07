@@ -117,6 +117,25 @@
       const sel = () => { const r = document.createRange(); r.selectNodeContents(b.querySelector("b")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
       if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(b.dataset.cod).then(fim, sel); else sel();
     });
+    // rastreio (07/12): eventos no dataLayer do GTM da loja (GTM-PHJJF2BQ), não UTM.
+    // UTM em link interno abre sessão nova no GA4 e apaga a origem real (o e-mail, o post da LOUD...).
+    // Cliques no produto vão como select_item (e-commerce GA4, lista "Aprovado pela LOUD") pra ligar clique a compra.
+    const dl = (o) => { (window.dataLayer = window.dataLayer || []).push(o); };
+    on(raiz, "click", (e) => {
+      const t = e.target;
+      if (t.closest('a[href="#aprovados"]')) return dl({ event: "lp_clique", lp: "loud", local: "hero_ver_aprovados" });
+      const cod = t.closest("[data-cod]");
+      if (cod) return dl({ event: "lp_cupom_copiado", lp: "loud", cupom: cod.dataset.cod, local: cod.closest(".cp-vit") ? "vitrine" : "hero" });
+      const aba = t.closest(".abas button");
+      if (aba) return dl({ event: "lp_clique", lp: "loud", local: "vitrine_aba", aba: aba.dataset.g });
+      const lk = t.closest(".card a"), card = lk && lk.closest(".card");
+      if (card) {
+        dl({ ecommerce: null });
+        dl({ event: "select_item", lp: "loud", local: lk.classList.contains("add") ? "vitrine_ver_produto" : "vitrine_foto",
+          ecommerce: { item_list_id: "loud_aprovados", item_list_name: "Aprovado pela LOUD",
+            items: [{ item_id: card.dataset.sku, item_name: card.title, price: +card.dataset.preco, index: +card.dataset.i + 1, item_list_name: "Aprovado pela LOUD" }] } });
+      }
+    });
     // a assinatura monta uma vez ao entrar na tela (~1 s, sem prender o scroll)
     let ios = null;
     {
@@ -134,6 +153,8 @@
       const vid = raiz.querySelector(".v-vert");
       if (vid) {
         const iov = new IntersectionObserver(([e]) => { if (e.isIntersecting) vid.play().catch(() => {}); else vid.pause(); }, { threshold: .5 });
+        // som ligado = a pessoa quis ver o vídeo (o autoplay mudo não conta)
+        let somOk = false; on(vid, "volumechange", () => { if (!somOk && !vid.muted) { somOk = true; (window.dataLayer = window.dataLayer || []).push({ event: "lp_video_som", lp: "loud" }); } });
         iov.observe(vid); ac.signal.addEventListener("abort", () => iov.disconnect());
       }
     }

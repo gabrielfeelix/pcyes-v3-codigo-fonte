@@ -55,9 +55,11 @@
   }
 
   // ---------- vitrine APROVADO PELA LOUD (a aprovada pelo Gabriel: preta, 1 fileira, abas, cantoneiras no hover) ----------
+  // UTM nos produtos (07/12, pedido do Gabriel): campanha sempre pcyes-loud, medium = qual link (foto/botão), content = SKU, term = posição
+  const utm = (p, i, onde) => `${p.url}${p.url.includes("?") ? "&" : "?"}utm_source=lp-loud&utm_medium=${onde}&utm_campaign=pcyes-loud&utm_content=${p.sku}&utm_term=pos-${pad2(i + 1)}`;
   const card = (p, i) => `
-    <article class="card" data-g="${p.grupo}" title="${p.nomeCompleto}">
-      <a class="card-img" href="${p.url}" target="_blank" rel="noopener">
+    <article class="card" data-g="${p.grupo}" data-sku="${p.sku}" data-i="${i}" data-preco="${p.preco}" title="${p.nomeCompleto}">
+      <a class="card-img" href="${utm(p, i, "vitrine-foto")}" target="_blank" rel="noopener">
         <span class="num">Nº ${pad2(i + 1)}</span>
         <span class="tag">${LOUD_SIMB}Aprovado</span>
         <img src="${BASE}${p.img}" alt="${p.nomeCompleto}" loading="lazy">
@@ -68,7 +70,7 @@
         <p class="linha">${p.linha}</p>
         <p class="preco">${p.de > p.preco ? `<s>${brl(p.de)}</s>` : ""}<b>${brl(p.preco)}</b></p>
       </div>
-      <a class="add" href="${p.url}" target="_blank" rel="noopener">Ver produto →</a>
+      <a class="add" href="${utm(p, i, "vitrine-botao")}" target="_blank" rel="noopener">Ver produto →</a>
     </article>`;
   const vitrineHTML = (prods) => `
     <section class="sec vitrine" id="aprovados">
