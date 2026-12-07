@@ -19,9 +19,21 @@
         </h1>
         <div class="a-hero-pe">
           <a class="cta" href="#aprovados">Ver os aprovados ${SETA}</a>
+          ${chip()}
         </div>
       </div>
     </section>`;
+
+  // cupom da parceria (07/12, Laurie): LOUDPCYES. Valor do desconto não veio: nada de número.
+  // Três toques, nenhum interrompe: chip na hero (chegada), selo na vitrine (escolha) + regra no rodapé dela,
+  // e o código entra no coro da faixa dos bordões, como mais um grito da torcida.
+  const CUPOM = "LOUDPCYES";
+  const REGRA = "Cupom LOUDPCYES não cumulativo com outras promoções e descontos. Não vale para placas de vídeo, processadores, placas-mãe e memórias.";
+  const ICO = `<svg class="cp-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 2H2v9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+  const chip = () => `<button class="cp-chip" type="button" data-cod="${CUPOM}" aria-label="Copiar cupom ${CUPOM}">
+      <span class="cp-chip-rot">Cupom</span><b>${CUPOM}</b><span class="cp-acao">${ICO}<i>Copiar</i></span></button>`;
+  const naVitrine = () => `<div class="cp-vit"><p>Cupom exclusivo da parceria</p>
+      <button class="cp-fina-cod" type="button" data-cod="${CUPOM}" aria-label="Copiar cupom ${CUPOM}"><b>${CUPOM}</b><span class="cp-acao">${ICO}<i>Copiar</i></span></button></div>`;
 
   const historia = () => `
     <section class="h-sec" id="historia">
@@ -98,6 +110,13 @@
       const a = e.target.closest('a[href="#aprovados"]'); if (!a) return;
       const v = raiz.querySelector(a.getAttribute("href")); if (!v) return; e.preventDefault(); v.scrollIntoView({ behavior: "smooth" });
     }, { signal: ac.signal });
+    // cupom: qualquer [data-cod] copia; sem clipboard (http, iframe) seleciona o código pra copiar na mão
+    on(raiz, "click", (e) => {
+      const b = e.target.closest("[data-cod]"); if (!b) return;
+      const i = b.querySelector(".cp-acao i"), fim = () => { b.classList.add("ok"); if (i) i.textContent = "Copiado"; clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("ok"); if (i) i.textContent = "Copiar"; }, 2200); };
+      const sel = () => { const r = document.createRange(); r.selectNodeContents(b.querySelector("b")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+      if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(b.dataset.cod).then(fim, sel); else sel();
+    });
     // a assinatura monta uma vez ao entrar na tela (~1 s, sem prender o scroll)
     let ios = null;
     {
@@ -119,7 +138,12 @@
       }
     }
     // vitrine logo depois da hero (aprovado 26/11); a faixa dos bordões fica entre a história e o vídeo; a que a vitrine traz sai
-    montaVitrine(raiz.querySelector(".vit-slot"), on);   // a faixa dos bordões vem junto, logo abaixo da vitrine
+    montaVitrine(raiz.querySelector(".vit-slot"), on).then(() => {
+      const sub = raiz.querySelector(".vit-sub"); if (sub) sub.outerHTML = naVitrine();
+      raiz.querySelector("#aprovados").insertAdjacentHTML("beforeend", `<p class="cp-regra">${REGRA}</p>`);
+      // na faixa dos bordões, o cupom entra a cada volta do coro
+      raiz.querySelectorAll(".faixa-trilho").forEach((t) => t.querySelectorAll("span").forEach((sp, i) => { if (i % 5 === 4) sp.insertAdjacentHTML("afterend", `${LOUD_SIMB}<span class="cp-faixa">Cupom <b>${CUPOM}</b></span>`); }));
+    });   // a faixa dos bordões vem junto, logo abaixo da vitrine
     return () => { ac.abort(); io.disconnect(); if (ios) ios.disconnect(); raiz.innerHTML = ""; };
   };
 })();

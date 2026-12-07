@@ -654,3 +654,34 @@
   .op-a3 .p-lado:has(.g-vert) { grid-template-columns: 1fr; }
   .op-a3 .p-lado .g-vert { justify-self: center; height: auto; width: min(100%, 420px, calc((100svh - var(--topo) - 48px) * 9 / 16)); }
 }
+
+
+/* ---------- cupom da parceria (07/12) — hero + vitrine + faixa ---------- */
+.op-a3 .cp-ico { width: 14px; height: 14px; flex: none; }
+.op-a3 .cp-acao { display: inline-flex; align-items: center; gap: 7px; font: 600 11px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; }
+.op-a3 .cp-acao i { font-style: normal; }
+/* chip da hero: irmão secundário do CTA, mesmo corte de canto */
+.op-a3 .cp-chip { display: inline-flex; align-items: center; gap: 14px; padding: 0 20px; align-self: stretch; cursor: pointer;
+  background: rgba(0,0,0,.45); backdrop-filter: blur(6px); color: var(--branco); border: 1.5px dashed var(--verde);
+  transition: background .2s var(--ease), color .2s var(--ease); }
+.op-a3 .cp-chip-rot { font: 600 10px/1 var(--f-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--cinza); }
+.op-a3 .cp-chip b, .op-a3 .cp-fina-cod b { font-family: "Big Shoulders Display", Oswald, Impact, sans-serif; font-weight: 900; letter-spacing: .05em; color: var(--verde); line-height: 1; }
+.op-a3 .cp-chip b { font-size: clamp(20px, 1.5vw, 26px); }
+.op-a3 .cp-chip .cp-acao { color: var(--claro); padding-left: 14px; border-left: 1px solid var(--linha); align-self: stretch; }
+.op-a3 .cp-chip:hover, .op-a3 .cp-chip.ok { background: var(--verde); color: var(--preto); border-style: solid; }
+.op-a3 .cp-chip:hover b, .op-a3 .cp-chip.ok b, .op-a3 .cp-chip:hover .cp-acao, .op-a3 .cp-chip.ok .cp-acao, .op-a3 .cp-chip:hover .cp-chip-rot, .op-a3 .cp-chip.ok .cp-chip-rot { color: var(--preto); }
+.op-a3 .cp-chip:hover .cp-acao, .op-a3 .cp-chip.ok .cp-acao { border-color: rgba(0,0,0,.25); }
+.op-a3 .cp-fina-cod { display: inline-flex; align-items: center; gap: 14px; padding: 8px 14px; cursor: pointer; background: var(--preto); color: var(--claro); border: 1.5px dashed var(--verde); transition: background .2s, color .2s; }
+.op-a3 .cp-fina-cod b { font-family: "Big Shoulders Display", Oswald, Impact, sans-serif; font-weight: 900; letter-spacing: .05em; color: var(--verde); line-height: 1; font-size: 24px; }
+.op-a3 .cp-fina-cod:hover, .op-a3 .cp-fina-cod.ok { background: var(--verde); color: var(--preto); } .op-a3 .cp-fina-cod:hover b, .op-a3 .cp-fina-cod.ok b { color: var(--preto); }
+.op-a3 .cp-regra { padding: 18px var(--pad) 0; font: 400 12px/1.4 var(--f); color: #6b6b6b; }
+/* o cupom no coro da faixa: mesmo grito, código em contorno verde */
+.op-a3 .faixa .cp-faixa b { color: transparent; -webkit-text-stroke: 1.5px var(--verde); letter-spacing: .03em; }
+/* v4: dentro da vitrine */
+.op-a3 .cp-vit { display: flex; align-items: center; gap: 16px; }
+.op-a3 .cp-vit p { font: 600 11px/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--cinza); }
+@media (max-width: 860px) {
+  .op-a3 .a-hero-pe { flex-wrap: wrap; gap: 12px; }
+  .op-a3 .cp-chip { padding: 12px 16px; }
+  .op-a3 .cp-vit { flex-wrap: wrap; }
+}
