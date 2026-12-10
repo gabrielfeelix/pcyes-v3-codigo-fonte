@@ -115,6 +115,7 @@
   --gradient-buy:             linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
   --gradient-preorder-orange: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
   --gradient-preorder-red:    linear-gradient(135deg, #ff2419 0%, #b91c1c 100%);
+  --gradient-novelty:         linear-gradient(120deg, #0d9488 0%, #0284c7 45%, #4f46e5 100%);
   --gradient-hero-stroke:     linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 100%);
   --gradient-hero-stroke-hover: linear-gradient(135deg, var(--primary) 0%, #ff2419 35%, rgba(225,6,0,0.55) 65%, rgba(225,6,0,0.15) 100%);
   --gradient-category-grid:   linear-gradient(72.85deg, #000000 44.62%, #0f0f0f 100.35%);

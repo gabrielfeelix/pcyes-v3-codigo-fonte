@@ -11,7 +11,8 @@ import { getPrimaryProductImage, getProductSwatches, getStockStatus, getCardSwat
 import { artFitClass, setupArtVariant } from "../lib/setupImages";
 import { getGiftInfo, getPreOrderInfo, type GiftDef } from "./PreOrderData";
 import { GiftBand } from "./GiftOffer";
-import { CTAButton, DiscountBadge, PreOrderPill, PriceBlock, RatingChip, SetupTierBadge } from "./section";
+import { isNovelty } from "./NoveltyData";
+import { CTAButton, DiscountBadge, NoveltyPill, PreOrderPill, PriceBlock, RatingChip, SetupTierBadge } from "./section";
 
 /**
  * ProductCard — organismo do catalogo (composto a partir dos primitivos do DS).
@@ -102,6 +103,7 @@ export function ProductCard({
       ? Math.round(((oldPriceNum - product.priceNum) / oldPriceNum) * 100)
       : 0;
   const preOrderInfo = getPreOrderInfo(product.id);
+  const novelty = isNovelty(product);
   const stockStatus = getStockStatus(product);
   const outOfStock = stockStatus !== "in-stock";
 
@@ -169,12 +171,18 @@ export function ProductCard({
           </span>
         )}
 
+        {/* Desconto sempre no canto esquerdo. */}
         {discount > 0 && !preOrderInfo && (
-          <DiscountBadge
-            percent={discount}
-            className="absolute z-20"
-            style={{ left: rank !== undefined ? "60px" : "12px", top: "12px" }}
-          />
+          <span className="absolute z-20" style={{ left: rank !== undefined ? "60px" : "12px", top: "12px" }}>
+            <DiscountBadge percent={discount} />
+          </span>
+        )}
+
+        {/* Selo New sempre no canto direito, com ou sem desconto; logado, encosta ao lado do coração. */}
+        {novelty && !preOrderInfo && (
+          <span className="absolute z-20" style={{ right: favorite && isLoggedIn ? "56px" : "12px", top: "12px" }}>
+            <NoveltyPill />
+          </span>
         )}
 
         {preOrderInfo && (

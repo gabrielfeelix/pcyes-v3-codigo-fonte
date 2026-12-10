@@ -5,6 +5,7 @@ export { CTAButton, ctaVariants } from "./CTAButton";
 export { DiscountBadge } from "./DiscountBadge";
 export { BrindePill } from "./BrindePill";
 export { PreOrderPill } from "./PreOrderPill";
+export { NoveltyPill } from "./NoveltyPill";
 export { Tag } from "./Tag";
 export { RatingChip } from "./RatingChip";
 export { SpecChip } from "./SpecChip";

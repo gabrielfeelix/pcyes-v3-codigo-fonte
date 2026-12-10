@@ -33,7 +33,8 @@ import {
 import { getGiftInfo, getPreOrderInfo } from "./PreOrderData";
 import { GiftBand, GiftInline } from "./GiftOffer";
 import { searchProducts } from "../../utils/search";
-import { DiscountBadge, InstallmentLine, PixLabel, PointsLine, PreOrderPill, PriceBlock, RatingChip, SetupTierBadge, SpecChip, pixPriceOf } from "./section";
+import { isNovelty } from "./NoveltyData";
+import { DiscountBadge, NoveltyPill, InstallmentLine, PixLabel, PointsLine, PreOrderPill, PriceBlock, RatingChip, SetupTierBadge, SpecChip, pixPriceOf } from "./section";
 import { formatBRL as formatMoney } from "../../utils/format";
 import { SEO } from "./SEO";
 import { getListingSeo } from "../lib/listingSeo";
@@ -1724,13 +1725,16 @@ export function ProductsPage() {
                                 selos sobre a foto, mudava de altura card a card e
                                 escondia o produto. Nota e switch agora vivem no bloco
                                 de texto; aqui fica só o gatilho de oferta. */}
+                            {/* Desconto (ou pré-venda) sempre no canto esquerdo. */}
                             {(preOrderInfo || discount > 0) && (
-                              <div className="absolute top-3 left-3 z-10">
-                                {preOrderInfo ? (
-                                  <PreOrderPill info={preOrderInfo} />
-                                ) : (
-                                  <DiscountBadge percent={discount} />
-                                )}
+                              <div className="absolute top-3 left-3 z-10 flex items-center gap-2">
+                                {preOrderInfo ? <PreOrderPill info={preOrderInfo} /> : <DiscountBadge percent={discount} />}
+                              </div>
+                            )}
+                            {/* Selo New sempre no canto direito; logado, encosta ao lado do coração. */}
+                            {!preOrderInfo && isNovelty(displayProduct) && (
+                              <div className={`absolute top-3 z-10 ${isLoggedIn ? "right-14" : "right-3"}`}>
+                                <NoveltyPill />
                               </div>
                             )}
                             {/* Compre e ganhe. No desktop sai no hover, quando entra o "Adicionar". */}
@@ -1891,7 +1895,14 @@ export function ProductsPage() {
                             {/* Mesmo badge da grade — placement e visual iguais nas
                                 duas visualizações, senão o usuário reaprende o card. */}
                             {discount > 0 && (
-                              <DiscountBadge percent={discount} className="absolute left-2 top-2 z-10" />
+                              <div className="absolute left-2 top-2 z-10">
+                                <DiscountBadge percent={discount} />
+                              </div>
+                            )}
+                            {isNovelty(displayProduct) && (
+                              <div className="absolute right-2 top-2 z-10">
+                                <NoveltyPill compact />
+                              </div>
                             )}
                           </Link>
                           <div className="flex-1 min-w-0">
