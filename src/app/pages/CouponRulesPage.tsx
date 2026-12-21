@@ -17,11 +17,11 @@ const sections = [
     heading: "Produtos que não participam",
     body: [
       "Nenhum cupom de desconto vale para os produtos abaixo, inclusive quando vendidos dentro do Monte seu PC:",
+      "- Produtos em condição especial ou em campanha promocional",
       "- Placas de vídeo",
       "- Placas-mãe",
       "- Memórias RAM",
       "O BEMVINDO10 também não vale para:",
-      "- Produtos em condição especial ou em campanha promocional",
       "- SSDs e HDs",
       "- Placas de rede",
       "- Cadeira de Massagem Sublime Backrobo (por tempo limitado)",
@@ -32,7 +32,7 @@ const sections = [
     id: "cupons",
     heading: "Regras de cada tipo de cupom",
     body: [
-      "- BEMVINDO10: 10% de desconto, só na primeira compra no site, uma vez por CPF. Não vale para produtos em condição especial ou campanha promocional, nem para os demais produtos listados na seção anterior.",
+      "- BEMVINDO10: 10% de desconto, só na primeira compra no site, uma vez por CPF. Não vale para os produtos listados na seção anterior.",
       "- Cupons de parceiros e criadores de conteúdo: desconto informado na divulgação. Podem ser usados mais de uma vez. Alguns não valem para monitores.",
       "- Cupons promocionais e de uso único: desconto, prazo e limite de usos informados na divulgação. Os de uso único valem uma vez por cliente.",
       "Quando houver diferença entre esta página e as condições divulgadas para um cupom específico, valem as condições do cupom.",
