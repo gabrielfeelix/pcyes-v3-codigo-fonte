@@ -76,6 +76,7 @@ const QuemSomosPage = lazyRoute(() => import("./pages/QuemSomosPage").then(m => 
 const PrivacyPage = lazyRoute(() => import("./pages/PrivacyPage").then(m => ({ default: m.PrivacyPage })));
 const WarrantyPage = lazyRoute(() => import("./pages/WarrantyPage").then(m => ({ default: m.WarrantyPage })));
 const TermsPage = lazyRoute(() => import("./pages/TermsPage").then(m => ({ default: m.TermsPage })));
+const CouponRulesPage = lazyRoute(() => import("./pages/CouponRulesPage").then(m => ({ default: m.CouponRulesPage })));
 const ResetPasswordPage = lazyRoute(() => import("./pages/ResetPasswordPage").then(m => ({ default: m.ResetPasswordPage })));
 const NotFoundPage = lazyRoute(() => import("./pages/NotFoundPage").then(m => ({ default: m.NotFoundPage })));
 
@@ -128,6 +129,7 @@ export const router = createBrowserRouter([
       { path: "politica-de-privacidade", Component: PrivacyPage },
       { path: "politica-de-garantia", Component: WarrantyPage },
       { path: "termos-de-uso", Component: TermsPage },
+      { path: "regras-de-cupom", Component: CouponRulesPage },
       { path: "redefinir-senha", Component: ResetPasswordPage },
 
       /* ── Semantic URL routes (A1) ──

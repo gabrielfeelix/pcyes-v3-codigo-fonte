@@ -14,6 +14,7 @@ const columns = [
       { label: "Política de Garantia, Trocas e Devoluções", href: "/politica-de-garantia" },
       { label: "Política de Privacidade", href: "/politica-de-privacidade" },
       { label: "Termos de uso", href: "/termos-de-uso" },
+      { label: "Regras de Cupom", href: "/regras-de-cupom" },
     ],
   },
   {
