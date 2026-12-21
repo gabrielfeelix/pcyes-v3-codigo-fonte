@@ -21,7 +21,6 @@ const sections = [
       "- Placas de vídeo",
       "- Placas-mãe",
       "- Memórias RAM",
-      "O BEMVINDO10 também não vale para:",
       "- SSDs e HDs",
       "- Placas de rede",
       "- Cadeira de Massagem Sublime Backrobo (por tempo limitado)",
