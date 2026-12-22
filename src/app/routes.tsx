@@ -65,6 +65,7 @@ const DropDeadCollabPage = lazyRoute(() => import("./components/pages/DropDeadCo
 const DropSessionCollabPage = lazyRoute(() => import("./components/pages/DropDeadCollabPage").then(m => ({ default: m.DropSessionCollabPage })));
 const LoudCollabPage = lazyRoute(() => import("./components/pages/LoudCollabPage").then(m => ({ default: m.LoudCollabPage })));
 const GolCollabPage = lazyRoute(() => import("./components/pages/GolCollabPage").then(m => ({ default: m.GolCollabPage })));
+const VoiderAeroPage = lazyRoute(() => import("./components/pages/VoiderAeroPage").then(m => ({ default: m.VoiderAeroPage })));
 const CollabsPage = lazyRoute(() => import("./components/pages/CollabsPage").then(m => ({ default: m.CollabsPage })));
 const MonteSeuPcPage = lazyRoute(() => import("./pages/MonteSeuPcPage").then(m => ({ default: m.MonteSeuPcPage })));
 const DriversManuaisPage = lazyRoute(() => import("./pages/DriversManuaisPage").then(m => ({ default: m.DriversManuaisPage })));
@@ -115,6 +116,7 @@ export const router = createBrowserRouter([
       { path: "collabs", Component: CollabsPage },
       { path: "loud", Component: LoudCollabPage },
       { path: "gol", Component: GolCollabPage },
+      { path: "voider-aero", Component: VoiderAeroPage },
       { path: "loud/b", element: <Navigate to="/loud" replace /> },
       { path: "drop-dead", Component: DropDeadCollabPage },
       { path: "drop-session", Component: DropSessionCollabPage },

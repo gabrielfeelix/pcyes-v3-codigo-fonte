@@ -32,8 +32,9 @@ const MIN_DWELL_MS = 2500;
 /**
  * Onde o convite NÃO abre. Carrinho e checkout são a etapa em que a pessoa já
  * decidiu comprar: cobrir a tela com captura de e-mail ali derruba venda.
+ * Em /voider-aero (destino de anúncio) ele abriria no meio do filme.
  */
-const BLOCKED_PATHS = ["/carrinho", "/checkout"];
+const BLOCKED_PATHS = ["/carrinho", "/checkout", "/voider-aero"];
 
 export function WelcomePopup() {
   const [mounted, setMounted] = useState(false);
