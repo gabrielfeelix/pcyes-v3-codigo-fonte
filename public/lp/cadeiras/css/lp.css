@@ -95,4 +95,7 @@
   .lp-cad .chama { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; } .lp-cad .chama li { font: 600 13.5px/1.28 Figtree, sans-serif; color: #fff; } .lp-cad .chama br { display: none; }
   .lp-cad .comum { position: static; width: auto; margin: 16px 0 0; font-size: 13px; } .lp-cad .comum p { display: none; } .lp-cad .comum ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; } .lp-cad .comum li + li { margin: 0; }
 }
+/* na loja, o botão redondo do chat mora no canto de baixo à direita: a compra abre espaço para ele */
+@media (min-width: 860px) { .lp-cad.loja .barra { right: max(var(--lado), 108px); } }
+@media (max-width: 859px) { .lp-cad.loja .barra { padding-right: 88px; gap: 8px; } .lp-cad.loja .b-nome { font-size: 13.5px; white-space: nowrap; } .lp-cad.loja .barra .bt { padding: 0 1.1em; } .lp-cad.loja .comum ul { padding: 0 56px; } }
 @media (prefers-reduced-motion: reduce) { .lp-cad * { transition: none !important; } }

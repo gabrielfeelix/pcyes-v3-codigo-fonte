@@ -11,7 +11,7 @@ import { SEO } from "../SEO";
  * O CSS é escopado em .lp-cad.
  */
 const BASE = "/lp/cadeiras/";
-const LP_VERSAO = "1797972993";
+const LP_VERSAO = "1797973269";
 const FONTES = "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap";
 
 declare global {
@@ -40,9 +40,28 @@ function scriptPronto(): Promise<void> {
   return new Promise((ok) => script.addEventListener("load", () => ok(), { once: true }));
 }
 
+/**
+ * O convite do chat ("Olá! Como podemos ajudar?") abre em cima dos botões de compra. Nesta página fica só o botão
+ * redondo. O chat carrega depois e vive em shadow DOM, por isso a espera e o estilo colocado lá dentro.
+ */
+function calaConviteDoChat(): () => void {
+  const estilo = document.createElement("style");
+  estilo.textContent = ".convite{display:none!important}";
+  const tenta = () => {
+    const dentro = document.querySelector('[data-autofluxos="chat"]')?.shadowRoot;
+    if (dentro) dentro.appendChild(estilo);
+    return !!dentro;
+  };
+  const espera = new MutationObserver(() => { if (tenta()) espera.disconnect(); });
+  if (!tenta()) espera.observe(document.body, { childList: true });
+  return () => { espera.disconnect(); estilo.remove(); };
+}
+
 export function VoiderAeroPage() {
   const raiz = useRef<HTMLDivElement>(null);
   const [pronto, setPronto] = useState(false);
+
+  useEffect(calaConviteDoChat, []);
 
   useEffect(() => {
     let desmonta: (() => void) | undefined, vivo = true;
