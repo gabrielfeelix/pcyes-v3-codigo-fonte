@@ -1,23 +1,29 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Footer } from "../Footer";
 import { SEO } from "../SEO";
-import VAZIO from "./voider-aero-vazio.html?raw";
+import CORPO from "./voider-aero/corpo.html?raw";
+import ESTILO from "./voider-aero/estilo.css?raw";
 
 /**
  * Lançamento das cadeiras Voider e Aero — página DA LOJA (rota /voider-aero), com o header e o footer da v3.
  * Destino do anúncio pago: os links de compra levam os parâmetros de campanha para o pcyes.com.br.
  *
  * O filme 3D (Three.js) é preso à rolagem e ocupa a tela abaixo do header. Fonte: ux/empresas/pcyes/lp-cadeiras;
- * publicar com marcas/pcyes/projetos/lp-cadeiras-voider-aero/publicar_v3.sh (gera public/lp/cadeiras/ e troca a versão).
+ * publicar com marcas/pcyes/projetos/lp-cadeiras-voider-aero/publicar_v3.sh (gera public/lp/cadeiras/ e ./voider-aero/, e troca a versão).
  * O CSS é escopado em .lp-cad.
+ *
+ * Ordem de chegada: 1) o HTML da rota já traz a abertura com uma foto da cena (vite.voider-aero.ts, #lp-casca);
+ * 2) esta página monta no mesmo lugar e retira a casca; 3) o 3D assume a pose da foto quando fica pronto.
  */
 const BASE = "/lp/cadeiras/";
-const LP_VERSAO = "1798025539";
+const LP_VERSAO = "1798027566";
 const FONTES = "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap";
+
+const MARCACAO = { __html: CORPO };
 
 declare global {
   interface Window {
-    montaCadeiras?: (raiz: HTMLElement, opt: { base: string; v: string; vazio: HTMLElement | null }) => () => void;
+    montaCadeiras?: (raiz: HTMLElement, opt: { base: string; v: string }) => () => void;
   }
 }
 
@@ -25,14 +31,6 @@ function anexa<T extends HTMLElement>(id: string, cria: () => T): T {
   const ja = document.getElementById(id) as T | null;
   if (ja) return ja;
   const el = cria(); el.id = id; document.head.appendChild(el); return el;
-}
-
-/** Folha pronta antes de montar: o filme mede a altura das seções. */
-function folhaPronta(): Promise<void> {
-  const ja = document.getElementById("lp-cadeiras-css") as HTMLLinkElement | null;
-  if (ja?.sheet) return Promise.resolve();
-  const link = anexa("lp-cadeiras-css", () => Object.assign(document.createElement("link"), { rel: "stylesheet", href: `${BASE}css/lp.css?v=${LP_VERSAO}` }));
-  return new Promise((ok) => { link.addEventListener("load", () => ok(), { once: true }); link.addEventListener("error", () => ok(), { once: true }); });
 }
 
 function scriptPronto(): Promise<void> {
@@ -67,18 +65,26 @@ function calaConviteDoChat(): () => void {
 
 export function VoiderAeroPage() {
   const raiz = useRef<HTMLDivElement>(null);
-  const vazio = useRef<HTMLDivElement>(null);
   const [pronto, setPronto] = useState(false);
 
   useEffect(calaConviteDoChat, []);
+
+  // a foto da casca muda de lugar em vez de ser criada de novo: não pisca nem repete a entrada
+  useLayoutEffect(() => {
+    const casca = document.getElementById("lp-casca");
+    const foto = casca?.querySelector(".vazio");
+    const novo = raiz.current?.querySelector(".vazio");
+    if (foto && novo) { foto.classList.add("ja"); if (foto.classList.contains("posto")) foto.classList.add("visto"); novo.replaceWith(foto); }
+    casca?.remove();
+  }, []);
 
   useEffect(() => {
     let desmonta: (() => void) | undefined, vivo = true;
     anexa("lp-cadeiras-fontes", () => Object.assign(document.createElement("link"), { rel: "stylesheet", href: FONTES }));
     adiantaCadeiras();
-    Promise.all([folhaPronta(), scriptPronto()]).then(() => {
+    scriptPronto().then(() => {
       if (!vivo || !raiz.current || !window.montaCadeiras) return;
-      desmonta = window.montaCadeiras(raiz.current, { base: BASE, v: LP_VERSAO, vazio: vazio.current?.querySelector<HTMLElement>(".vazio") ?? null });
+      desmonta = window.montaCadeiras(raiz.current, { base: BASE, v: LP_VERSAO });
       setPronto(true);
     });
     return () => { vivo = false; desmonta?.(); };
@@ -87,17 +93,14 @@ export function VoiderAeroPage() {
   return (
     <>
       <SEO
-        title="Voider e Aero · As novas cadeiras PCYES"
-        description="Voider e Aero: as novas cadeiras ergonômicas gamer da PCYES. Conheça as duas e escolha a sua."
+        title="Voider e Aero: as novas cadeiras gamer PCYES"
+        description="O jogo muda quando você senta. Voider e Aero: as novas cadeiras gamer PCYES apoiam onde importa e se ajustam do seu jeito."
         canonicalPath="/voider-aero/"
       />
       {/* No celular o header recolhe para 65px ao rolar e o layout já reserva 52px acima do conteúdo: somam-se 13px. */}
       <div className="bg-black pt-[13px] md:pt-[var(--header-h,181px)]" style={{ minHeight: "100vh" }}>
-        <div className="relative" style={{ minHeight: "100vh" }}>
-          <div ref={raiz} className="lp-cad loja" />
-          {/* O carregando: o anel do buraco negro se fecha e vira o da cena. Gerado por publicar_v3.sh (css/vazio.css + index.html da LP). */}
-          <div ref={vazio} dangerouslySetInnerHTML={{ __html: VAZIO }} />
-        </div>
+        <style>{ESTILO}</style>
+        <div ref={raiz} className="lp-cad loja" dangerouslySetInnerHTML={MARCACAO} />
       </div>
       {pronto && <Footer />}
     </>

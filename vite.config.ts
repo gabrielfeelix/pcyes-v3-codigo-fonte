@@ -21,6 +21,7 @@ import {
 } from './src/app/lib/taxonomy'
 import { hasUsableProductImage } from './src/app/components/productPresentation'
 import { getListingSeo } from './src/app/lib/listingSeo'
+import { voiderAeroHtml } from './vite.voider-aero'
 import { SHOWCASES, getShowcasePath, matchesShowcase } from './src/app/lib/showcases'
 
 const prototypeBasePath = process.env.PROTOTYPE_BASE_PATH || '/'
@@ -576,6 +577,7 @@ export default defineConfig({
     deferMainCss(),
     generateSitemap(),
     prerenderSeoHtml(),
+    voiderAeroHtml(prototypeOutDir),
   ].filter(Boolean),
   resolve: {
     alias: {
