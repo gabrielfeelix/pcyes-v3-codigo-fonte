@@ -16,7 +16,7 @@ import ESTILO from "./voider-aero/estilo.css?raw";
  * 2) esta página monta no mesmo lugar e retira a casca; 3) o 3D assume a pose da foto quando fica pronto.
  */
 const BASE = "/lp/cadeiras/";
-const LP_VERSAO = "1798027566";
+const LP_VERSAO = "1798027776";
 const FONTES = "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap";
 
 const MARCACAO = { __html: CORPO };
@@ -94,7 +94,7 @@ export function VoiderAeroPage() {
     <>
       <SEO
         title="Voider e Aero: as novas cadeiras gamer PCYES"
-        description="O jogo muda quando você senta. Voider e Aero: as novas cadeiras gamer PCYES apoiam onde importa e se ajustam do seu jeito."
+        description="O conforto em outra dimensão. Voider e Aero: as novas cadeiras gamer PCYES apoiam onde importa e se ajustam do seu jeito."
         canonicalPath="/voider-aero/"
       />
       {/* No celular o header recolhe para 65px ao rolar e o layout já reserva 52px acima do conteúdo: somam-se 13px. */}

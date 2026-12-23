@@ -13,7 +13,7 @@ import type { Plugin } from 'vite'
  */
 const PASTA = 'src/app/components/pages/voider-aero'
 const TITULO = 'Voider e Aero: as novas cadeiras gamer PCYES | PCYES'
-const DESCRICAO = 'O jogo muda quando você senta. Voider e Aero: as novas cadeiras gamer PCYES apoiam onde importa e se ajustam do seu jeito.'
+const DESCRICAO = 'O conforto em outra dimensão. Voider e Aero: as novas cadeiras gamer PCYES apoiam onde importa e se ajustam do seu jeito.'
 const URL_PAGINA = 'https://www.pcyes.com.br/voider-aero/'
 
 export function voiderAeroHtml(outDir: string): Plugin {
