@@ -18,7 +18,8 @@ export function RootLayout() {
   const { pathname } = useLocation();
 
   const showAnnouncement =
-    pathname !== "/checkout" && pathname !== "/carrinho" && pathname !== "/monte-seu-pc";
+    pathname !== "/checkout" && pathname !== "/carrinho" && pathname !== "/monte-seu-pc" &&
+    !pathname.startsWith("/voider-aero");   // página de lançamento, destino de anúncio: sem outra campanha por cima
   /* O checkout traz o próprio cabeçalho (CheckoutHeader). */
   const showNavbar = pathname !== "/monte-seu-pc" && pathname !== "/checkout";
 
