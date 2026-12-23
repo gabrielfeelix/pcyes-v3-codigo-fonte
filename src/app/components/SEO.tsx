@@ -5,7 +5,7 @@ const SITE_NAME = "PCYES";
 const DEFAULT_TITLE = "PCYES — Built for Performance";
 const DEFAULT_DESC =
   "Hardware, periféricos e setups feitos pra quem joga, edita e cria sem trava.";
-const DEFAULT_IMAGE = "https://pcyes-cdn.oderco.com.br/Logotipos/PCYES/og-default.png";
+const DEFAULT_IMAGE = "https://pcyes-v3-codigo-fonte.vercel.app/assets/compartilhar.png";
 
 type SEOProps = {
   title?: string;
