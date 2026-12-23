@@ -75,7 +75,11 @@
 .lp-cad .b-nome { color: #fff; text-decoration: none; text-align: right; line-height: 1.3; font-size: 15px; } .lp-cad .b-nome b { display: block; font: 700 18px/1.25 Figtree, sans-serif; }
 .lp-cad .video { width: min(92vw, 1200px); max-width: none; padding: 0; border: 0; background: #000; color: #fff; margin: auto; overflow: visible; } .lp-cad .video::backdrop { background: rgba(0,0,0,.88); }
 .lp-cad .video iframe { display: block; width: 100%; aspect-ratio: 16/9; border: 0; } .lp-cad .fecha { all: unset; cursor: pointer; position: absolute; right: 0; bottom: 100%; padding: 14px 4px; font-weight: 600; } .lp-cad .fecha:focus-visible { outline: 3px solid #fff; }
-.lp-cad .palco canvas, .lp-cad .fotos { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: hidden; } .lp-cad .fotos { transition: opacity .6s; } .lp-cad .viva .fotos { opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; } .lp-cad .palco:not(.viva) canvas { visibility: hidden; } .lp-cad .fotos img { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); }
+/* o filme da cena (js/filme.js): mesma altura e mesmo centro das fotos. O grão volta por cima: no arquivo ele pesaria e sem ele o escuro faz faixas */
+.lp-cad .pelicula { position: absolute; inset: 0; overflow: hidden; }
+.lp-cad .palco .pelicula canvas { position: absolute; inset: 0 auto auto 50%; width: auto; height: 100%; max-width: none; transform: translateX(-50%); opacity: 0; visibility: visible; transition: opacity .35s; }
+@media (min-aspect-ratio: 2/1) { .lp-cad .palco .pelicula canvas { -webkit-mask: linear-gradient(90deg, transparent, #000 6% 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6% 94%, transparent); } }
+.lp-cad .palco canvas, .lp-cad .fotos { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: hidden; } .lp-cad .fotos { transition: opacity .6s; } .lp-cad .viva .fotos { opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; } .lp-cad .palco:not(.viva) > canvas { visibility: hidden; } .lp-cad .fotos.longe img { visibility: hidden !important; } .lp-cad .fotos img { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); }
 
 @media (max-width: 859px) {
   .lp-cad .hero { align-items: flex-end; padding-bottom: clamp(26px, 5svh, 48px); } .lp-cad .txt { width: 100%; }

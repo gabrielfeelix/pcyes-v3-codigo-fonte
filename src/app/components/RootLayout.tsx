@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router";
 import { CartProvider } from "./CartContext";
 import { CheckoutPrefsProvider } from "./CheckoutPrefsContext";
@@ -23,8 +23,13 @@ export function RootLayout() {
   /* O checkout traz o próprio cabeçalho (CheckoutHeader). */
   const showNavbar = pathname !== "/monte-seu-pc" && pathname !== "/checkout";
 
+  /* Página nova começa no topo. Em /voider-aero a página já vem viva no HTML (vite.voider-aero.ts): quando a loja
+     monta, a pessoa pode estar no meio dela, e voltar ao topo seria um tranco. */
+  const chegando = useRef(true);
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const jaRolando = chegando.current && pathname.startsWith("/voider-aero");
+    chegando.current = false;
+    if (!jaRolando) window.scrollTo(0, 0);
   }, [pathname]);
 
   /* `--announce-h` nasce em 40px no tema e é a AnnouncementBar que a mantém

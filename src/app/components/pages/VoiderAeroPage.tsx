@@ -8,22 +8,22 @@ import ESTILO from "./voider-aero/estilo.css?raw";
  * Lançamento das cadeiras Voider e Aero — página DA LOJA (rota /voider-aero), com o header e o footer da v3.
  * Destino do anúncio pago: os links de compra levam os parâmetros de campanha para o pcyes.com.br.
  *
- * O filme 3D (Three.js) é preso à rolagem e ocupa a tela abaixo do header. Fonte: ux/empresas/pcyes/lp-cadeiras;
+ * O filme da cena é preso à rolagem e ocupa a tela abaixo do header. Fonte: ux/empresas/pcyes/lp-cadeiras;
  * publicar com marcas/pcyes/projetos/lp-cadeiras-voider-aero/publicar_v3.sh (gera public/lp/cadeiras/ e ./voider-aero/, e troca a versão).
  * O CSS é escopado em .lp-cad.
  *
- * Ordem de chegada: 1) o HTML da rota já traz a abertura com uma foto da cena (vite.voider-aero.ts, #lp-casca);
- * 2) esta página monta no mesmo lugar e retira a casca; a história inteira já anda em fotos da cena; 3) o 3D chega por trás e assume.
+ * Quem chega direto na rota já recebe a página viva no HTML (vite.voider-aero.ts, #lp-casca) e pode estar no meio dela quando
+ * a loja monta: o elemento é levado como está para dentro do layout. Quem vem navegando pela loja, monta aqui.
  */
 const BASE = "/lp/cadeiras/";
-const LP_VERSAO = "1798033123";
+const LP_VERSAO = "1798035847";
 const FONTES = "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap";
-
-const MARCACAO = { __html: CORPO };
 
 declare global {
   interface Window {
     montaCadeiras?: (raiz: HTMLElement, opt: { base: string; v: string }) => () => void;
+    /** a página já ligada pela casca: desliga tudo */
+    fimCadeiras?: () => void;
   }
 }
 
@@ -37,13 +37,6 @@ function scriptPronto(): Promise<void> {
   if (window.montaCadeiras) return Promise.resolve();
   const script = anexa("lp-cadeiras-js", () => Object.assign(document.createElement("script"), { src: `${BASE}js/cadeiras.js?v=${LP_VERSAO}` }));
   return new Promise((ok) => script.addEventListener("load", () => ok(), { once: true }));
-}
-
-/** As cadeiras começam a baixar já, sem esperar o JS da LP chegar. Endereço igual ao que js/palco.js pede (?v=). */
-function adiantaCadeiras() {
-  const tipo = window.innerWidth < 860 ? "p" : "g";
-  for (const nome of ["voider", "aero"])
-    anexa(`lp-cadeiras-${nome}`, () => Object.assign(document.createElement("link"), { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: `${BASE}3d/${nome}.${tipo}.glb?v=${LP_VERSAO}` }));
 }
 
 /**
@@ -64,27 +57,35 @@ function calaConviteDoChat(): () => void {
 }
 
 export function VoiderAeroPage() {
-  const raiz = useRef<HTMLDivElement>(null);
+  const lugar = useRef<HTMLDivElement>(null);
   const [pronto, setPronto] = useState(false);
 
   useEffect(calaConviteDoChat, []);
 
-  // a foto da casca muda de lugar em vez de ser criada de novo: não pisca nem repete a entrada
   useLayoutEffect(() => {
-    const casca = document.getElementById("lp-casca");
-    const foto = casca?.querySelector(".vazio");
-    const novo = raiz.current?.querySelector(".vazio");
-    if (foto && novo) { foto.classList.add("ja"); if (foto.classList.contains("posto")) foto.classList.add("visto"); novo.replaceWith(foto); }
+    const casca = document.getElementById("lp-casca"), html = document.documentElement, y = window.scrollY;
+    let lp = casca?.querySelector<HTMLElement>(".lp-cad");
+    if (casca && lp) {
+      // a altura do header da casca vale até a Navbar medir a dela: sem isso a página pularia por um quadro
+      const h = getComputedStyle(casca).getPropertyValue("--header-h");
+      if (h && !html.style.getPropertyValue("--header-h")) html.style.setProperty("--header-h", h);
+    } else {
+      lp = Object.assign(document.createElement("div"), { className: "lp-cad loja", innerHTML: CORPO });
+    }
+    lugar.current!.replaceChildren(lp);
     casca?.remove();
+    if (window.scrollY !== y) window.scrollTo({ top: y, behavior: "instant" });
   }, []);
 
   useEffect(() => {
     let desmonta: (() => void) | undefined, vivo = true;
     anexa("lp-cadeiras-fontes", () => Object.assign(document.createElement("link"), { rel: "stylesheet", href: FONTES }));
-    adiantaCadeiras();
-    scriptPronto().then(() => {
-      if (!vivo || !raiz.current || !window.montaCadeiras) return;
-      desmonta = window.montaCadeiras(raiz.current, { base: BASE, v: LP_VERSAO });
+    if (window.fimCadeiras) {
+      desmonta = window.fimCadeiras; window.fimCadeiras = undefined; setPronto(true);
+    } else scriptPronto().then(() => {
+      const lp = lugar.current?.querySelector<HTMLElement>(".lp-cad");
+      if (!vivo || !lp || !window.montaCadeiras) return;
+      desmonta = window.montaCadeiras(lp, { base: BASE, v: LP_VERSAO });
       setPronto(true);
     });
     return () => { vivo = false; desmonta?.(); };
@@ -100,7 +101,7 @@ export function VoiderAeroPage() {
       {/* No celular o header recolhe para 65px ao rolar e o layout já reserva 52px acima do conteúdo: somam-se 13px. */}
       <div className="bg-black pt-[13px] md:pt-[var(--header-h,181px)]" style={{ minHeight: "100vh" }}>
         <style>{ESTILO}</style>
-        <div ref={raiz} className="lp-cad loja" dangerouslySetInnerHTML={MARCACAO} />
+        <div ref={lugar} />
       </div>
       {pronto && <Footer />}
     </>

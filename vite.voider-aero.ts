@@ -6,8 +6,9 @@ import type { Plugin } from 'vite'
  * HTML próprio para /voider-aero, o destino do anúncio pago.
  *
  * Sem ele, o rewrite da Vercel entrega o HTML da home: título e prévia de compartilhamento da home, o banner da home
- * na frente da fila de download, e tela vazia até o JS da loja inteira chegar. Aqui a abertura (foto da cena, título
- * e botão) já vem pronta no HTML, numa casca que a VoiderAeroPage retira quando monta por cima, no mesmo lugar.
+ * na frente da fila de download, e tela vazia até o JS da loja inteira chegar. Aqui a página inteira já vem no HTML, numa
+ * casca (#lp-casca), e se liga sozinha com cadeiras.js: dá para rolar o filme todo antes de a loja chegar. Quando a loja
+ * monta, a VoiderAeroPage leva esse mesmo elemento, vivo e no mesmo ponto da rolagem, para dentro do layout dela.
  *
  * cabecalho.html é uma cópia do header da loja; se a Navbar mudar, refazer com lp-cadeiras-voider-aero/captura_cabecalho.cjs.
  * corpo.html e estilo.css são gerados por marcas/pcyes/projetos/lp-cadeiras-voider-aero/publicar_v3.sh.
@@ -31,12 +32,11 @@ export function voiderAeroHtml(outDir: string): Plugin {
       if (!fs.existsSync(modelo)) return
       const le = (p: string) => fs.readFileSync(path.resolve(__dirname, PASTA, p), 'utf8')
       const corpo = le('corpo.html'), versao = le('../VoiderAeroPage.tsx').match(/LP_VERSAO = "(\d+)"/)![1]
-      const pega = (re: RegExp) => { const m = corpo.match(re); if (!m) throw new Error(`[voider-aero] corpo.html mudou: ${re}`); return m[0] }
-      const vazio = pega(/<div class="vazio"[\s\S]*?<\/svg><\/div><\/div><\/div>/), hero = pega(/<section class="cena hero"[\s\S]*?<\/section>/)
       // o header da loja, igual ao que a Navbar monta depois; o shadow DOM impede que o CSS dele e o da página se misturem
       const cabeca = `<div id="lp-cabeca" inert><template shadowrootmode="open">${le('cabecalho.html').trim()}</template></div>`
-      const nota = '<div class="lp-cad loja"><div class="trilho"></div>'
-      const casca = `<div id="lp-casca">${cabeca}<style>#lp-casca{position:absolute;z-index:40;inset:0 0 auto;height:100vh;overflow:hidden;background:#000;padding-top:65px}#lp-casca .lp-cad{min-height:100vh}#lp-casca .tela{position:relative;top:0}@media(min-width:768px){#lp-casca{--header-h:161px;padding-top:161px}}@media(min-width:1024px){#lp-casca{--header-h:141px;padding-top:141px}}</style><style>${le('estilo.css')}</style>${nota}${vazio}<div class="corpo">${hero}</div></div></div>`
+      const estilo = `#lp-casca{position:absolute;z-index:40;inset:0 0 auto;background:#000;padding-top:65px}@media(min-width:768px){#lp-casca{--header-h:161px;padding-top:161px}}@media(min-width:1024px){#lp-casca{--header-h:141px;padding-top:141px}}`
+      const liga = `var e=document.querySelector('#lp-casca .lp-cad');if(e)window.fimCadeiras=montaCadeiras(e,{base:'/lp/cadeiras/',v:'${versao}'})`
+      const casca = `<div id="lp-casca">${cabeca}<style>${estilo}</style><style>${le('estilo.css')}</style><div class="lp-cad loja">${corpo.trim()}</div></div><script id="lp-cadeiras-js" async src="/lp/cadeiras/js/cadeiras.js?v=${versao}" onload="${liga}"></script>`
       // re sempre com dois grupos: o que fica antes e o que fica depois do valor
       const troca = (h: string, re: RegExp, v: string) => { if (!re.test(h)) throw new Error(`[voider-aero] index.html mudou: ${re}`); return h.replace(re, (_m: string, a: string, b: string) => a + v + b) }
 
@@ -49,13 +49,12 @@ export function voiderAeroHtml(outDir: string): Plugin {
       html = html.replace(/<div id="seo-prerender"[\s\S]*?<\/div>/, '')   // o texto da home não vale aqui; a casca já traz o desta página
       const imagem = (t: string, media: string) => `<link rel="preload" as="image" href="/lp/cadeiras/img/hero.${t}.webp?v=${versao}" media="${media}" fetchpriority="high" />`
       const cena = (i: number, t: string, media: string) => `<link rel="preload" as="image" href="/lp/cadeiras/img/cena/${i}.${t}.webp?v=${versao}" media="${media}" />`
-      const cadeira = (n: string, t: string, media: string) => `<link rel="preload" as="fetch" crossorigin href="/lp/cadeiras/3d/${n}.${t}.glb?v=${versao}" media="${media}" fetchpriority="low" />`
       const cel = '(max-width: 859px)', note = '(min-width: 860px)'
-      // na fila: a foto da abertura, a loja, as próximas fotos da cena (a página já anda com elas) e por último o 3D
+      // na fila: a foto da abertura, cadeiras.js, as próximas fotos da cena; o filme é pedido por cadeiras.js
       const logo = le('cabecalho.html').match(/<img[^>]*src="([^"]+)"[^>]*alt="PCYES"/)
       if (!logo) throw new Error('[voider-aero] cabecalho.html sem o logo')
       html = troca(html, /()<link rel="preload" as="image" href="[^"]*banner-1\.webp"[^>]*>()/, imagem('p', cel) + imagem('g', note) + `<link rel="preload" as="image" href="${logo[1]}" fetchpriority="high" />`)
-      html = troca(html, /()(<\/head>)/, `${pedaco ? `<link rel="modulepreload" crossorigin href="/${pedaco}">` : ''}<link rel="preload" as="script" href="/lp/cadeiras/js/cadeiras.js?v=${versao}" />${[1, 2].map((i) => cena(i, 'p', cel) + cena(i, 'g', note)).join('')}<link rel="preload" as="script" href="/lp/cadeiras/js/palco3d.js?v=${versao}" fetchpriority="low" />${['voider', 'aero'].map((n) => cadeira(n, 'p', cel) + cadeira(n, 'g', note)).join('')}`)
+      html = troca(html, /()(<\/head>)/, `${pedaco ? `<link rel="modulepreload" crossorigin href="/${pedaco}">` : ''}<link rel="preload" as="script" href="/lp/cadeiras/js/cadeiras.js?v=${versao}" fetchpriority="high" />${[1, 2].map((i) => cena(i, 'p', cel) + cena(i, 'g', note)).join('')}`)
       html = troca(html, /()(<div id="root">)/, casca)
       const dir = path.join(raiz, 'voider-aero'); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'index.html'), html)
       console.log(`[voider-aero] HTML próprio com a abertura pronta (${Math.round(html.length / 1024)} KB)`)
