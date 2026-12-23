@@ -48,13 +48,14 @@ export function voiderAeroHtml(outDir: string): Plugin {
       html = troca(html, /(<meta property="og:url" content=")[^"]*(")/, URL_PAGINA)
       html = html.replace(/<div id="seo-prerender"[\s\S]*?<\/div>/, '')   // o texto da home não vale aqui; a casca já traz o desta página
       const imagem = (t: string, media: string) => `<link rel="preload" as="image" href="/lp/cadeiras/img/hero.${t}.webp?v=${versao}" media="${media}" fetchpriority="high" />`
+      const cena = (i: number, t: string, media: string) => `<link rel="preload" as="image" href="/lp/cadeiras/img/cena/${i}.${t}.webp?v=${versao}" media="${media}" />`
       const cadeira = (n: string, t: string, media: string) => `<link rel="preload" as="fetch" crossorigin href="/lp/cadeiras/3d/${n}.${t}.glb?v=${versao}" media="${media}" fetchpriority="low" />`
       const cel = '(max-width: 859px)', note = '(min-width: 860px)'
-      // na fila: primeiro a foto, depois a loja, por último o 3D
+      // na fila: a foto da abertura, a loja, as próximas fotos da cena (a página já anda com elas) e por último o 3D
       const logo = le('cabecalho.html').match(/<img[^>]*src="([^"]+)"[^>]*alt="PCYES"/)
       if (!logo) throw new Error('[voider-aero] cabecalho.html sem o logo')
       html = troca(html, /()<link rel="preload" as="image" href="[^"]*banner-1\.webp"[^>]*>()/, imagem('p', cel) + imagem('g', note) + `<link rel="preload" as="image" href="${logo[1]}" fetchpriority="high" />`)
-      html = troca(html, /()(<\/head>)/, `${pedaco ? `<link rel="modulepreload" crossorigin href="/${pedaco}">` : ''}<link rel="preload" as="script" href="/lp/cadeiras/js/cadeiras.js?v=${versao}" fetchpriority="low" />${['voider', 'aero'].map((n) => cadeira(n, 'p', cel) + cadeira(n, 'g', note)).join('')}`)
+      html = troca(html, /()(<\/head>)/, `${pedaco ? `<link rel="modulepreload" crossorigin href="/${pedaco}">` : ''}<link rel="preload" as="script" href="/lp/cadeiras/js/cadeiras.js?v=${versao}" />${[1, 2].map((i) => cena(i, 'p', cel) + cena(i, 'g', note)).join('')}<link rel="preload" as="script" href="/lp/cadeiras/js/palco3d.js?v=${versao}" fetchpriority="low" />${['voider', 'aero'].map((n) => cadeira(n, 'p', cel) + cadeira(n, 'g', note)).join('')}`)
       html = troca(html, /()(<div id="root">)/, casca)
       const dir = path.join(raiz, 'voider-aero'); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'index.html'), html)
       console.log(`[voider-aero] HTML próprio com a abertura pronta (${Math.round(html.length / 1024)} KB)`)
