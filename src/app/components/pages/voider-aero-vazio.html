@@ -1,0 +1,31 @@
+<style>
+/* O vazio: enquanto o 3D carrega, a luz vai sendo puxada e o anel do buraco negro se fecha (--p = 0 a 1, o carregado de verdade).
+   Fica no lugar e no tamanho exatos em que o anel da cena acende (L em js/lp.js, s = 0), e um vira o outro.
+   Só transform e opacity se mexem sozinhos: continua fluido enquanto o navegador monta as cadeiras. */
+.vazio { --topo: 0px; --palco: calc(100vh - var(--topo)); --palco: calc(100lvh - var(--topo)); --u: calc(var(--palco) / 2); --d: calc(var(--u) * .736); --p: .02;
+  position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.vazio.loja { --topo: var(--header-h, 181px); }
+@media (max-width: 767px) { .vazio.loja { --topo: 65px; } }
+.vazio .tela { position: sticky; top: var(--topo); height: var(--palco); overflow: hidden; }
+.vazio .furo { position: absolute; left: calc(50% + var(--u) * .80); top: calc(50% - var(--u) * .22); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); animation: vz-surge .7s .1s ease-out both; }
+@media (max-width: 859px) { .vazio { --d: calc(var(--u) * .40); } .vazio .furo { left: calc(50% + var(--u) * .02); top: calc(50% - var(--u) * .42); } }
+/* névoa clara girando em volta, com o miolo preto */
+.vazio .nevoa { position: absolute; inset: -34%; border-radius: 50%; background: conic-gradient(from 0deg, rgba(255,255,255,0) 0 8%, rgba(226,230,240,.30) 34%, rgba(255,255,255,.03) 52%, rgba(226,230,240,.17) 78%, rgba(255,255,255,0) 100%);
+  -webkit-mask: radial-gradient(closest-side, transparent 58%, #000 61%, rgba(0,0,0,.28) 74%, transparent 100%); mask: radial-gradient(closest-side, transparent 58%, #000 61%, rgba(0,0,0,.28) 74%, transparent 100%); animation: vz-gira 5s linear infinite; }
+.vazio svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: rotate(90deg); }
+.vazio circle { fill: none; } .vazio .trilha { stroke: rgba(255,255,255,.13); stroke-width: .45; }
+.vazio .arco circle { stroke: #ff2b22; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--p)); transition: stroke-dashoffset .55s cubic-bezier(.3,0,.2,1); }
+.vazio .arco circle:nth-child(1) { stroke-width: 6.4; opacity: .10; } .vazio .arco circle:nth-child(2) { stroke-width: 3.2; opacity: .20; } .vazio .arco circle:nth-child(3) { stroke-width: 1.1; }
+/* poeira de luz caindo em espiral; some no horizonte */
+.vazio i { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--a)); }
+.vazio i::before { content: ""; position: absolute; width: calc(var(--d) * var(--c)); height: 1.5px; border-radius: 2px; background: linear-gradient(90deg, #fff, rgba(255,255,255,0)); animation: vz-cai var(--t) var(--e) cubic-bezier(.55,.05,.85,.5) infinite both; }
+/* acende: cresce junto com o anel da cena e some por cima dele */
+.vazio.aceso .furo { animation: vz-acende .76s cubic-bezier(.36,0,.64,1) both; } .vazio.aceso i { display: none; }
+.vazio.fim { display: none; }
+@keyframes vz-surge { from { opacity: 0; transform: scale(1.12); } }
+@keyframes vz-gira { to { transform: rotate(-360deg); } }
+@keyframes vz-cai { 0% { opacity: 0; transform: rotate(0deg) translateX(calc(var(--d) * 1.25)) rotate(-62deg); } 25% { opacity: var(--o); } 88% { opacity: var(--o); } 100% { opacity: 0; transform: rotate(-150deg) translateX(calc(var(--d) * .51)) rotate(-84deg) scaleX(.5); } }
+@keyframes vz-acende { 0% { opacity: 1; transform: none; } 45% { opacity: .85; } 100% { opacity: 0; transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .vazio *, .vazio *::before { animation: none !important; } .vazio i { display: none; } }
+</style>
+<div class="vazio loja" role="status" aria-label="Carregando as cadeiras"><div class="tela"><div class="furo"><div class="nevoa"></div><i style="--a:-6deg;--c:0.08;--t:2.45s;--e:-0.50s;--o:0.38"></i><i style="--a:30deg;--c:0.16;--t:3.02s;--e:-2.45s;--o:0.46"></i><i style="--a:66deg;--c:0.10;--t:2.14s;--e:-0.34s;--o:0.46"></i><i style="--a:108deg;--c:0.15;--t:3.03s;--e:-2.56s;--o:0.45"></i><i style="--a:126deg;--c:0.13;--t:2.92s;--e:-2.73s;--o:0.79"></i><i style="--a:154deg;--c:0.13;--t:2.84s;--e:-1.62s;--o:0.44"></i><i style="--a:196deg;--c:0.08;--t:3.21s;--e:-2.77s;--o:0.62"></i><i style="--a:224deg;--c:0.16;--t:2.70s;--e:-2.82s;--o:0.77"></i><i style="--a:262deg;--c:0.11;--t:2.74s;--e:-1.38s;--o:0.43"></i><i style="--a:290deg;--c:0.15;--t:1.96s;--e:-0.15s;--o:0.66"></i><i style="--a:322deg;--c:0.12;--t:2.56s;--e:-1.10s;--o:0.85"></i><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trilha" cx="50" cy="50" r="50"/><g class="arco"><circle cx="50" cy="50" r="50" pathLength="1"/><circle cx="50" cy="50" r="50" pathLength="1"/><circle cx="50" cy="50" r="50" pathLength="1"/></g></svg></div></div></div>
