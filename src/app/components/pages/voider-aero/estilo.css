@@ -73,7 +73,7 @@
 .lp-cad .b-nome { color: #fff; text-decoration: none; text-align: right; line-height: 1.3; font-size: 15px; } .lp-cad .b-nome b { display: block; font: 700 18px/1.25 Figtree, sans-serif; }
 .lp-cad .video { width: min(92vw, 1200px); max-width: none; padding: 0; border: 0; background: #000; color: #fff; margin: auto; overflow: visible; } .lp-cad .video::backdrop { background: rgba(0,0,0,.88); }
 .lp-cad .video iframe { display: block; width: 100%; aspect-ratio: 16/9; border: 0; } .lp-cad .fecha { all: unset; cursor: pointer; position: absolute; right: 0; bottom: 100%; padding: 14px 4px; font-weight: 600; } .lp-cad .fecha:focus-visible { outline: 3px solid #fff; }
-.lp-cad.sem-gl .palco { background: #000 url(/lp/cadeiras/img/reserva.jpg?v=2) 70% 50%/cover; }
+.lp-cad .fotos { overflow: hidden; background: #000; } .lp-cad .fotos img { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); }
 
 @media (max-width: 859px) {
   .lp-cad .hero { align-items: flex-end; padding-bottom: clamp(26px, 5svh, 48px); } .lp-cad .txt { width: 100%; }
