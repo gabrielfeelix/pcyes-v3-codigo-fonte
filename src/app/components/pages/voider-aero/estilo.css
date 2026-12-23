@@ -23,7 +23,7 @@
 /* --t = corpo do título; a frase de baixo sai dele e fecha na mesma largura */
 .lp-cad .hero { --t: clamp(48px, 5.7vw, 116px); } .lp-cad .hero .tit { font-size: var(--t); line-height: 1; letter-spacing: -.035em; white-space: nowrap; } .lp-cad .hero p { max-width: none; margin-top: 1.1em; color: rgba(255,255,255,.9); font-size: max(17px, calc(var(--t) * .241)); line-height: 1.38; white-space: nowrap; } .lp-cad .marcas { display: flex; align-items: center; gap: .8em; margin-bottom: clamp(20px, 2vw, 38px); font-size: calc(var(--t) * .21); } .lp-cad .marcas img { display: block; height: 1em; width: auto; } .lp-cad .marcas i { font: 500 1.05em/1 Figtree, sans-serif; color: var(--txt2); }
 .lp-cad .hero .acao { margin-top: clamp(28px, 2.4vw, 46px); }
-.lp-cad .filme { height: 1500vh; pointer-events: none; }
+.lp-cad .filme { height: 1400vh; pointer-events: none; }
 .lp-cad .fala { position: fixed; z-index: 1; left: var(--lado); top: var(--topo); height: var(--al); width: min(38vw, 620px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; opacity: 0; visibility: hidden; will-change: transform, opacity; }
 .lp-cad .fala :is(a, button) { pointer-events: auto; }
 .lp-cad .dir { left: auto; right: var(--lado); }
