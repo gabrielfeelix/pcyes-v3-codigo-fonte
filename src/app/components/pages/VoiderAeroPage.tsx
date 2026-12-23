@@ -16,7 +16,7 @@ import ESTILO from "./voider-aero/estilo.css?raw";
  * 2) esta página monta no mesmo lugar e retira a casca; a história inteira já anda em fotos da cena; 3) o 3D chega por trás e assume.
  */
 const BASE = "/lp/cadeiras/";
-const LP_VERSAO = "1798032718";
+const LP_VERSAO = "1798033123";
 const FONTES = "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap";
 
 const MARCACAO = { __html: CORPO };
